@@ -23,9 +23,8 @@ env:
   DOWNLOAD_FOLDER: ./data/downloads
 
 jobs:
-  build-and-publish:
+  build:
     runs-on: ubuntu-latest
-    environment: github-pages
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6.0.2
@@ -65,13 +64,9 @@ jobs:
         uses: actions/configure-pages@v6.0.0
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4.0.0
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: ${{ env.OUTPUT_FOLDER }}
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4.0.5
 
       - name: Archive card data
         uses: actions/upload-artifact@v7.0.0
@@ -79,3 +74,28 @@ jobs:
           name: card-data
           path: ${{ env.DOWNLOAD_FOLDER }}/*.jsonl.gz
           retention-days: 7
+
+  # Deploy runs as its own job (GitHub's recommended Pages layout). deploy-pages looks the
+  # artifact up by listing the run's artifacts, and that listing can lag the upload: on
+  # 2026-11-27 and 11-28 it returned 0 artifacts one second after the upload finished.
+  # The job boundary gives it time, and one delayed retry covers a longer lag.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5.0.1
+
+      - name: Wait before retrying deployment
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - name: Retry deploy to GitHub Pages
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5.0.1
