@@ -132,6 +132,7 @@ supercycles:
       - Necratog
       - Atog
       - Foratog
+      - Atogatog # Five-color Atog that eats other Atogs
 
   - name: Forces
     finished: true # 7/7 Elementals with upkeep triggers, from Commander decks plus Tempest's Verdant Force
@@ -173,6 +174,7 @@ supercycles:
       - Phlage, Titan of Fire's Fury # Red/White
       - Kroxa, Titan of Death's Hunger # Black/Red
       - Uro, Titan of Nature's Wrath # Blue/Green
+      - Skotha, Titan of Eternal Dark # Listed on mtg.wiki without a card link; may be unreleased
 
   - name: Tripled Creatures
     finished: false # Creatures that are three of the same thing
@@ -210,6 +212,7 @@ supercycles:
     cards:
       - The Soul Stone
       - The Mind Stone
+      - The Time Stone
 
   - name: Elder Dragons
     finished: false # Original Elder Dragons plus modern versions
@@ -288,6 +291,9 @@ supercycles:
       - Liesa, Shroud of Dusk
       - Gisela, Blade of Goldnight
       - Sigarda, Host of Herons
+      - Avacyn, Guardian Angel
+      - Liesa, Forgotten Archangel
+      - Sigarda, Champion of Light
 
   - name: Young Spellcasters
     finished: false # Young spellcasters imitating famous planeswalkers
@@ -335,6 +341,12 @@ supercycles:
   #     - Lord of the Undead
   #     - Goblin King
   #     - Elvish Champion
+  #     - Captain of the Watch
+  #     - Merfolk Sovereign
+  #     - Death Baron
+  #     - Cemetery Reaper
+  #     - Goblin Chieftain
+  #     - Elvish Archdruid
 
   - name: 1 Mana Figures
     finished: true # One-mana creatures with three sequential activated abilities
@@ -420,7 +432,9 @@ supercycles:
   #   finished: false # Rare multicolor instants with counterspell effects
   #   cards:
   #     - Absorb
+  #     - Render Silent
   #     - Undermine
+  #     - Double Negative
   #     - Counterflux
   #     - Electrosiphon
   #     - Invert Polarity
