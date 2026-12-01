@@ -165,7 +165,7 @@ Package management via **uv** (the project is an installable package; `uv sync` 
 1. **Time Lord Handling**: "Time Lord" contains a space; `extract_types()` temporarily hyphenates it for word boundary matching.
 2. **Collector Number Sorting**: May contain letters (e.g., "123a"); `get_sort_key()` strips non-digits.
 3. **Date Handling**: Cards without release dates get `date.max` for sorting.
-4. **Supercycle Sorting**: Sort by `days` field, not the formatted time string (bug fix: a03c957).
+4. **Supercycle Sorting**: Sort by `days` field, not the formatted time string (bug fix: dbc2e87).
 5. **Double-Faced Cards**: Transform/MDFC cards keep `illustration_id`, `power`, `toughness`, and images on `card_faces`, not the top level. `Card` handles this; don't read raw JSON in aggregators.
 6. **Downloads**: Written to `*.part` and renamed on success, so interrupted downloads are never picked up.
 7. **Memory Efficiency**: Card data is streamed (gzipped JSONL line by line, legacy JSON arrays via `ijson`), and aggregators keep slim `Card` objects rather than raw JSON.
