@@ -130,11 +130,7 @@ def _get_rules_page() -> str:
 
 def _find_rules_txt_urls(html: str) -> list[str]:
     """Absolute URLs of the rules .txt links on the rules page, in page order."""
-    try:
-        soup = BeautifulSoup(html, "html.parser")
-    except Exception as e:
-        raise ValueError(f"Error parsing rules page HTML: {e}") from None
-
+    soup = BeautifulSoup(html, "html.parser")
     urls = []
     for link in soup.find_all("a", href=re.compile(r".*CompRules.*\.txt$")):
         href = link.get("href") if isinstance(link, Tag) else None

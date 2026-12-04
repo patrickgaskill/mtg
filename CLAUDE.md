@@ -47,7 +47,7 @@ mtg/
 │   ├── helpers.py           # feed()/to_card()/type_context() for aggregator tests
 │   ├── test_golden.py       # End-to-end: all reports vs tests/golden
 │   ├── test_spa.py          # Playwright tests of the generated site
-│   ├── test_real_sample.py  # Invariants over the real-card sample (skipped until it exists)
+│   ├── test_real_sample.py  # Invariants over the real-card sample
 │   └── test_*.py            # Unit tests per module
 ├── data/
 │   ├── downloads/           # Scryfall bulk data (gitignored)

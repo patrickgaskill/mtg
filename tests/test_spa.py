@@ -3,8 +3,8 @@
 The site is generated from the fixture dataset and served locally. The page loads
 AG Grid and Tippy from CDNs; set MTG_CDN_MIRROR to a folder of unpacked npm
 packages (see `_CDN_FILES`) to serve them locally when offline. Set
-CHROMIUM_EXECUTABLE to use a specific browser binary. Without a browser these
-tests are skipped, unless MTG_REQUIRE_BROWSER is set (as in CI).
+CHROMIUM_EXECUTABLE to use a specific browser binary. A browser is required:
+install one with `uv run playwright install chromium`.
 """
 
 import http.server
@@ -17,12 +17,11 @@ from pathlib import Path
 from typing import Any, override
 
 import pytest
+from playwright.sync_api import sync_playwright
 
 from mtg import cli
 from mtg.aggregators import AGGREGATOR_CLASSES
 from mtg.config import Paths
-
-playwright_api = pytest.importorskip("playwright.sync_api")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -77,14 +76,9 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 @pytest.fixture(scope="module")
 def browser():
-    with playwright_api.sync_playwright() as p:
+    with sync_playwright() as p:
         executable = os.environ.get("CHROMIUM_EXECUTABLE")
-        try:
-            browser = p.chromium.launch(executable_path=executable or None)
-        except Exception as e:
-            if os.environ.get("MTG_REQUIRE_BROWSER"):
-                raise
-            pytest.skip(f"Chromium unavailable: {e}")
+        browser = p.chromium.launch(executable_path=executable or None)
         yield browser
         browser.close()
 

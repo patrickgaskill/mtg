@@ -43,6 +43,3 @@ jobs:
 
       - name: Run tests
         run: uv run pytest
-        env:
-          # Fail, rather than skip, the SPA browser tests if Chromium is missing.
-          MTG_REQUIRE_BROWSER: "1"

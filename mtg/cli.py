@@ -108,9 +108,6 @@ def update_types():
         elif "HTTP error" in str(e):
             logger.warning("The Magic rules website may be temporarily unavailable.")
         raise typer.Exit(1) from None
-    except Exception as e:
-        logger.error("Unexpected error fetching types: {}", e)
-        raise typer.Exit(1) from None
 
     types_file = get_paths().types_file
     try:

@@ -81,11 +81,6 @@ def process_cards(
 
 
 def build_reports(aggregators: list[Aggregator]) -> list[Report]:
-    """Collect each aggregator's rows, skipping (and logging) any that fail."""
-    reports = []
-    for aggregator in aggregators:
-        try:
-            reports.append(Report(aggregator, aggregator.get_sorted_data()))
-        except Exception as e:
-            logger.error("Error building report {}: {}", aggregator.name, e)
-    return reports
+    """Collect each aggregator's rows. A failing report fails the build rather than
+    silently disappearing from the site."""
+    return [Report(aggregator, aggregator.get_sorted_data()) for aggregator in aggregators]
