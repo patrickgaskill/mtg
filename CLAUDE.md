@@ -81,13 +81,13 @@ Every report is an `Aggregator` subclass with class-level metadata:
 
 ```python
 class MyAggregator(Aggregator):
-    name = "my_report"               # URL slug and JSON file name
+    name = "my_report"  # URL slug and JSON file name
     display_name = "My Report"
     description = "One line for the report list"
     explanation = "Optional **Markdown** shown above the grid"
-    traditional_only = True          # runner skips non-traditional cards
-    column_defs = [...]              # AG Grid columns
-    type_filters = [...]             # optional checkbox toggles
+    traditional_only = True  # runner skips non-traditional cards
+    column_defs = [...]  # AG Grid columns
+    type_filters = [...]  # optional checkbox toggles
 
     def process_card(self, card: Card) -> None: ...
     def get_sorted_data(self) -> list[dict]: ...

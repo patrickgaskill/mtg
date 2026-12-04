@@ -46,7 +46,7 @@ class TestUpdateTypes:
 
     def test_write_failure_exits_nonzero(self, tmp_path, monkeypatch):
         (tmp_path / "rules").write_text("not a folder")
-        monkeypatch.setattr(cli, "fetch_and_parse_types", lambda: TypeLists())
+        monkeypatch.setattr(cli, "fetch_and_parse_types", TypeLists)
 
         result = invoke(tmp_path, "update-types")
 
