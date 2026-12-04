@@ -47,7 +47,7 @@ mtg/
 │   ├── helpers.py           # feed()/to_card()/type_context() for aggregator tests
 │   ├── test_golden.py       # End-to-end: all reports vs tests/golden
 │   ├── test_spa.py          # Playwright tests of the generated site
-│   ├── test_real_sample.py  # Invariants over the real-card sample (skipped until it exists)
+│   ├── test_real_sample.py  # Invariants over the real-card sample
 │   └── test_*.py            # Unit tests per module
 ├── data/
 │   ├── downloads/           # Scryfall bulk data (gitignored)
@@ -81,13 +81,13 @@ Every report is an `Aggregator` subclass with class-level metadata:
 
 ```python
 class MyAggregator(Aggregator):
-    name = "my_report"               # URL slug and JSON file name
+    name = "my_report"  # URL slug and JSON file name
     display_name = "My Report"
     description = "One line for the report list"
     explanation = "Optional **Markdown** shown above the grid"
-    traditional_only = True          # runner skips non-traditional cards
-    column_defs = [...]              # AG Grid columns
-    type_filters = [...]             # optional checkbox toggles
+    traditional_only = True  # runner skips non-traditional cards
+    column_defs = [...]  # AG Grid columns
+    type_filters = [...]  # optional checkbox toggles
 
     def process_card(self, card: Card) -> None: ...
     def get_sorted_data(self) -> list[dict]: ...
@@ -138,7 +138,7 @@ Constants in `constants.py` define what counts as "traditional" cards:
 ```bash
 uv run mtg download        # Download latest Scryfall bulk data
 uv run mtg update-types    # Refresh data/rules/types.json from the comprehensive rules
-uv run mtg run [--serve]   # Process cards and generate the site
+uv run mtg run             # Process cards and generate the site
 uv run mtg serve           # Serve the latest generated site
 uv run mtg make-sample     # Cut tests/fixtures/scryfall_sample.jsonl.gz from the latest bulk data
 uv run mtg all             # Full workflow: download → types → run → serve

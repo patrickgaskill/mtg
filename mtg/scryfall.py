@@ -32,22 +32,59 @@ class ScryfallError(Exception):
         self.hint = hint
 
 
+NETWORK_HINT = "Please check your internet connection and try again."
+FORMAT_HINT = "The Scryfall API response format may have changed."
+
+
 def download(dest_folder: Path) -> Path:
     """Download the latest default-cards bulk file into `dest_folder`.
 
     The file is written to a temporary `.part` name and renamed only once complete,
     so an interrupted download never looks like a valid data file.
     """
-    network_hint = "Please check your internet connection and try again."
-    format_hint = "The Scryfall API response format may have changed."
+    entry = _default_cards_entry()
 
+    # Scryfall retired the plain-JSON download_uri in July 2026; bulk data is
+    # now only offered as gzipped JSONL via jsonl_download_uri.
+    try:
+        download_url = entry["jsonl_download_uri"]
+        total_size = int(entry["compressed_size"])
+        file_name = f"default-cards-{entry['updated_at'][:10]}.jsonl.gz"
+    except KeyError as e:
+        raise ScryfallError(f"Bulk data entry is missing expected field: {e}", FORMAT_HINT) from e
+
+    dest_folder.mkdir(parents=True, exist_ok=True)
+    file_path = dest_folder / file_name
+    part_path = file_path.with_name(file_path.name + ".part")
+
+    response = _open_download(download_url)
+    logger.info(
+        "Downloading {} ({:.1f} MB compressed)...",
+        entry.get("name", file_name),
+        total_size / (1024 * 1024),
+    )
+    _save_stream(response, part_path)
+
+    actual_size = part_path.stat().st_size
+    if actual_size != total_size:
+        part_path.unlink()
+        raise ScryfallError(
+            f"Download size mismatch: got {actual_size} bytes, expected {total_size} bytes"
+        )
+
+    part_path.replace(file_path)
+    return file_path
+
+
+def _default_cards_entry() -> dict[str, Any]:
+    """The default_cards entry from Scryfall's bulk data list."""
     try:
         response = requests.get(BULK_DATA_URL, headers=REQUEST_HEADERS, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
         bulk_data_files = response.json()["data"]
     except (ConnectionError, Timeout) as e:
         raise ScryfallError(
-            f"Network error while fetching bulk data list: {e}", network_hint
+            f"Network error while fetching bulk data list: {e}", NETWORK_HINT
         ) from e
     except HTTPError as e:
         raise ScryfallError(
@@ -57,32 +94,20 @@ def download(dest_folder: Path) -> Path:
     except RequestException as e:
         raise ScryfallError(f"Request error while fetching bulk data list: {e}") from e
     except (KeyError, json.JSONDecodeError) as e:
-        raise ScryfallError(f"Error parsing bulk data response: {e}", format_hint) from e
+        raise ScryfallError(f"Error parsing bulk data response: {e}", FORMAT_HINT) from e
 
     entry = next((f for f in bulk_data_files if f.get("type") == "default_cards"), None)
     if entry is None:
         raise ScryfallError("Could not find default_cards file in bulk data list")
+    return entry
 
-    # Scryfall retired the plain-JSON download_uri in July 2026; bulk data is
-    # now only offered as gzipped JSONL via jsonl_download_uri.
+
+def _open_download(url: str) -> requests.Response:
     try:
-        download_url = entry["jsonl_download_uri"]
-        total_size = int(entry["compressed_size"])
-        file_name = f"default-cards-{entry['updated_at'][:10]}.jsonl.gz"
-    except KeyError as e:
-        raise ScryfallError(f"Bulk data entry is missing expected field: {e}", format_hint) from e
-
-    dest_folder.mkdir(parents=True, exist_ok=True)
-    file_path = dest_folder / file_name
-    part_path = file_path.with_name(file_path.name + ".part")
-
-    try:
-        response = requests.get(
-            download_url, headers=REQUEST_HEADERS, stream=True, timeout=REQUEST_TIMEOUT
-        )
+        response = requests.get(url, headers=REQUEST_HEADERS, stream=True, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
     except (ConnectionError, Timeout) as e:
-        raise ScryfallError(f"Network error while downloading file: {e}", network_hint) from e
+        raise ScryfallError(f"Network error while downloading file: {e}", NETWORK_HINT) from e
     except HTTPError as e:
         raise ScryfallError(
             f"HTTP error while downloading file: {e}",
@@ -90,13 +115,11 @@ def download(dest_folder: Path) -> Path:
         ) from e
     except RequestException as e:
         raise ScryfallError(f"Request error while downloading file: {e}") from e
+    return response
 
-    logger.info(
-        "Downloading {} ({:.1f} MB compressed)...",
-        entry.get("name", file_name),
-        total_size / (1024 * 1024),
-    )
 
+def _save_stream(response: requests.Response, part_path: Path) -> None:
+    """Write a streamed response to `part_path`, removing it if anything fails."""
     try:
         with part_path.open("wb") as file:
             for chunk in response.iter_content(chunk_size=1024 * 1024):
@@ -109,22 +132,12 @@ def download(dest_folder: Path) -> Path:
         ) from e
     except (ConnectionError, Timeout) as e:
         part_path.unlink(missing_ok=True)
-        raise ScryfallError(f"Network error during download: {e}", network_hint) from e
+        raise ScryfallError(f"Network error during download: {e}", NETWORK_HINT) from e
     except OSError as e:
         part_path.unlink(missing_ok=True)
         raise ScryfallError(
             f"Error writing file to disk: {e}", "Please check disk space and write permissions."
         ) from e
-
-    actual_size = part_path.stat().st_size
-    if actual_size != total_size:
-        part_path.unlink()
-        raise ScryfallError(
-            f"Download size mismatch: got {actual_size} bytes, expected {total_size} bytes"
-        )
-
-    part_path.replace(file_path)
-    return file_path
 
 
 def find_latest_default_cards(data_folder: Path) -> Path | None:

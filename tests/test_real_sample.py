@@ -2,8 +2,7 @@
 
 The sample and data/rules/types.json come from the "Refresh rules and test data"
 workflow. Unlike the golden test, these check invariants rather than exact output,
-so refreshing the sample doesn't require updating expectations. They're skipped
-until the sample exists.
+so refreshing the sample doesn't require updating expectations.
 """
 
 from pathlib import Path
@@ -20,8 +19,6 @@ ROOT = Path(__file__).parent.parent
 SAMPLE = Path(__file__).parent / "fixtures" / "scryfall_sample.jsonl.gz"
 TYPES_FILE = ROOT / "data" / "rules" / "types.json"
 
-pytestmark = pytest.mark.skipif(not SAMPLE.exists(), reason="real-card sample not generated yet")
-
 
 @pytest.fixture(scope="module")
 def raw_cards():
@@ -30,8 +27,6 @@ def raw_cards():
 
 @pytest.fixture(scope="module")
 def type_lists():
-    if not TYPES_FILE.exists():
-        pytest.skip("data/rules/types.json not generated yet")
     return load_type_lists(TYPES_FILE)
 
 
@@ -61,7 +56,8 @@ def test_all_reports_build_without_errors(raw_cards, type_lists):
 
 def test_rules_type_lists_look_complete(type_lists):
     # Guards against the parser cutting lists short again.
-    assert len(type_lists.creature) > 250
+    # Both ends of the alphabetical list, so a truncated list fails.
+    assert {"Advisor", "Aetherborn", "Time Lord", "Zombie", "Zubera"} <= type_lists.creature
     assert {"Equipment", "Vehicle", "Food", "Treasure"} <= type_lists.artifact
     assert {"Aura", "Saga", "Shrine", "Background"} <= type_lists.enchantment
     assert {"Adventure", "Arcane", "Lesson"} <= type_lists.spell

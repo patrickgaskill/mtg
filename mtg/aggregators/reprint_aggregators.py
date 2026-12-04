@@ -109,11 +109,9 @@ class FunctionalReprintsAggregator(Aggregator):
 
         result = []
         for cards in groups.values():
-            if len(cards) < 2:
+            original, *reprints = sorted(cards, key=lambda c: c.sort_key)
+            if not reprints:
                 continue
-            cards_sorted = sorted(cards, key=lambda c: c.sort_key)
-            original = cards_sorted[0]
-            reprints = cards_sorted[1:]
             reprint_objects = [{"name": c.name, **c.link()} for c in reprints]
             result.append(
                 {

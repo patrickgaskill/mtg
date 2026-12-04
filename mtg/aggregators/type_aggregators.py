@@ -190,36 +190,48 @@ class MaximalTypesWithEffectsAggregator(MaximalPrintedTypesAggregator):
         Prismatic Omen were removed once Ashaya and Omo covered their grants).
         """
         return {
-            "In Bolas's Clutches": lambda card_types: card_types.union({"Legendary"})
-            if is_permanent({"type_line": " ".join(card_types)})
-            else card_types,
-            "Rimefeather Owl": lambda card_types: card_types.union({"Snow"})
-            if is_permanent({"type_line": " ".join(card_types)})
-            else card_types,
-            "Enchanted Evening": lambda card_types: card_types.union({"Enchantment"})
-            if is_permanent({"type_line": " ".join(card_types)})
-            else card_types,
-            "Mycosynth Lattice": lambda card_types: card_types.union({"Artifact"})
-            if is_permanent({"type_line": " ".join(card_types)})
-            else card_types,
-            "Ragost, Deft Gastronaut": lambda card_types: card_types.union({"Food"})
-            if "Artifact" in card_types
-            else card_types,
-            "Senator Peacock": lambda card_types: card_types.union({"Clue"})
-            if "Artifact" in card_types
-            else card_types,
-            "Armed with Proof": lambda card_types: card_types.union({"Equipment"})
-            if "Clue" in card_types
-            else card_types,
-            "March of the Machines": lambda card_types: card_types.union({"Creature"})
-            if "Artifact" in card_types and "Creature" not in card_types
-            else card_types,
-            "Maskwood Nexus": lambda card_types: card_types.union(self.all_creature_types)
-            if "Creature" in card_types
-            else card_types,
-            "Ashaya, Soul of the Wild": lambda card_types: card_types.union({"Land", "Forest"})
-            if "Creature" in card_types
-            else card_types,
+            "In Bolas's Clutches": lambda card_types: (
+                card_types.union({"Legendary"})
+                if is_permanent({"type_line": " ".join(card_types)})
+                else card_types
+            ),
+            "Rimefeather Owl": lambda card_types: (
+                card_types.union({"Snow"})
+                if is_permanent({"type_line": " ".join(card_types)})
+                else card_types
+            ),
+            "Enchanted Evening": lambda card_types: (
+                card_types.union({"Enchantment"})
+                if is_permanent({"type_line": " ".join(card_types)})
+                else card_types
+            ),
+            "Mycosynth Lattice": lambda card_types: (
+                card_types.union({"Artifact"})
+                if is_permanent({"type_line": " ".join(card_types)})
+                else card_types
+            ),
+            "Ragost, Deft Gastronaut": lambda card_types: (
+                card_types.union({"Food"}) if "Artifact" in card_types else card_types
+            ),
+            "Senator Peacock": lambda card_types: (
+                card_types.union({"Clue"}) if "Artifact" in card_types else card_types
+            ),
+            "Armed with Proof": lambda card_types: (
+                card_types.union({"Equipment"}) if "Clue" in card_types else card_types
+            ),
+            "March of the Machines": lambda card_types: (
+                card_types.union({"Creature"})
+                if "Artifact" in card_types and "Creature" not in card_types
+                else card_types
+            ),
+            "Maskwood Nexus": lambda card_types: (
+                card_types.union(self.all_creature_types)
+                if "Creature" in card_types
+                else card_types
+            ),
+            "Ashaya, Soul of the Wild": lambda card_types: (
+                card_types.union({"Land", "Forest"}) if "Creature" in card_types else card_types
+            ),
             "Omo, Queen of Vesuva": self._omo_effect,
         }
 

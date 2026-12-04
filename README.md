@@ -96,7 +96,6 @@ uv run mtg run --help
 **Basic Options:**
 - `--input-file PATH`: Specify a Scryfall bulk data file (`.jsonl.gz`, `.jsonl`, or `.json`; auto-detects latest if not specified)
 - `-o, --output PATH`: Specify output directory (default: timestamped folder in `data/output/`)
-- `-s, --serve`: Start HTTP server and open browser after generating files
 
 **Filtering Options:**
 - `--only <name>`: Run only specific aggregators (can specify multiple times)
@@ -106,8 +105,8 @@ uv run mtg run --help
 **Examples:**
 
 ```bash
-# Generate all reports and serve
-uv run mtg run --serve
+# Generate all reports, then serve the result
+uv run mtg run && uv run mtg serve
 
 # Run only specific aggregators
 uv run mtg run --only supercycle_completion_time --only foil_types_by_name
@@ -188,7 +187,7 @@ uv run ty check          # type check
 
 - `tests/test_golden.py` runs every report over a hand-written fixture dataset (`tests/fixtures/sample_cards.jsonl`) and compares the output to `tests/golden/`. If you change a report's output on purpose, regenerate the expected files with `UPDATE_GOLDEN=1 uv run pytest tests/test_golden.py` and review the diff.
 - `tests/test_real_sample.py` checks invariants over `tests/fixtures/scryfall_sample.jsonl.gz`, a few hundred real Scryfall cards. To refresh it and `data/rules/types.json`, run the **Refresh rules and test data** workflow from the Actions tab; it opens a pull request with any changes. Locally, `uv run mtg make-sample` does the same from your latest download.
-- `tests/test_spa.py` drives the site in Chromium. Install it with `uv run playwright install chromium`; without it these tests are skipped locally (CI requires them).
+- `tests/test_spa.py` drives the site in Chromium. Install it with `uv run playwright install chromium`; the tests fail without it.
 
 To add a report, subclass `Aggregator` (or `FirstCardByKeyAggregator` for "first card per key" reports) in `mtg/aggregators/`, set its `name`, `display_name`, `description`, and `column_defs`, and add the class to `AGGREGATOR_CLASSES` in `mtg/aggregators/registry.py`.
 

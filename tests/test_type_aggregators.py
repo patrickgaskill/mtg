@@ -240,7 +240,10 @@ class TestMaximality:
     def test_incomparable_sets_are_both_kept(self, aggregator):
         feed(aggregator, make_card(type_line="Creature — Human Wizard"))
         feed(aggregator, make_card(type_line="Creature — Bear"))
-        assert len(aggregator.maximal_types) == 2
+        assert set(aggregator.maximal_types) == {
+            frozenset({"Creature", "Human", "Wizard"}),
+            frozenset({"Creature", "Bear"}),
+        }
 
 
 class TestMixedSubtypes:

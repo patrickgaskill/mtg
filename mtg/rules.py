@@ -100,12 +100,24 @@ def fetch_and_parse_types() -> TypeLists:
     return parse_types(fetch_rules_text())
 
 
+RULES_PAGE_URL = "https://magic.wizards.com/en/rules"
+
+# Sanity floors for parsed lists; fewer means the rules format changed under us.
+MIN_CREATURE_TYPES = 50
+MIN_LAND_TYPES = 5
+
+
 def fetch_rules_text() -> str:
     """Download the comprehensive rules as text, with curly quotes straightened."""
-    url = "https://magic.wizards.com/en/rules"
+    txt_urls = _find_rules_txt_urls(_get_rules_page())
+    if not txt_urls:
+        raise ValueError("Couldn't find the link to the comprehensive rules text file")
+    return _download_first_available(txt_urls)
 
+
+def _get_rules_page() -> str:
     try:
-        response = requests.get(url, headers=REQUEST_HEADERS, timeout=REQUEST_TIMEOUT)
+        response = requests.get(RULES_PAGE_URL, headers=REQUEST_HEADERS, timeout=REQUEST_TIMEOUT)
         response.raise_for_status()
     except (ConnectionError, Timeout) as e:
         raise ValueError(f"Network error while fetching rules page: {e}") from None
@@ -113,56 +125,45 @@ def fetch_rules_text() -> str:
         raise ValueError(f"HTTP error while fetching rules page: {e}") from None
     except RequestException as e:
         raise ValueError(f"Request error while fetching rules page: {e}") from None
+    return response.text
 
-    try:
-        soup = BeautifulSoup(response.text, "html.parser")
-    except Exception as e:
-        raise ValueError(f"Error parsing rules page HTML: {e}") from None
 
-    # Find all links to txt versions of the rules
-    txt_links = soup.find_all("a", href=re.compile(r".*CompRules.*\.txt$"))
-    if not txt_links:
-        raise ValueError("Couldn't find the link to the comprehensive rules text file")
+def _find_rules_txt_urls(html: str) -> list[str]:
+    """Absolute URLs of the rules .txt links on the rules page, in page order."""
+    soup = BeautifulSoup(html, "html.parser")
+    urls = []
+    for link in soup.find_all("a", href=re.compile(r".*CompRules.*\.txt$")):
+        href = link.get("href") if isinstance(link, Tag) else None
+        if isinstance(href, str):
+            # Hrefs may be relative; assume they are already properly URL-encoded.
+            urls.append(urljoin(RULES_PAGE_URL, href))
+    return urls
 
-    # Try each TXT link until one works (sometimes the newest link is broken)
-    rules_text = None
+
+def _download_first_available(txt_urls: list[str]) -> str:
+    """Try each rules file URL in turn (sometimes the newest link is broken)."""
     errors = []
-
-    for i, txt_link in enumerate(txt_links):
-        # Handle relative URLs; assume hrefs are already properly URL-encoded
-        # Type check: ensure we have a Tag object with an href attribute
-        if not isinstance(txt_link, Tag):
-            continue
-        href = txt_link.get("href")
-        if href is None or not isinstance(href, str):
-            continue
-        txt_url = urljoin(url, href)
-
+    for i, txt_url in enumerate(txt_urls):
+        if i > 0:
+            time.sleep(1)  # Brief delay before retrying the next link
         try:
             res = requests.get(txt_url, headers=REQUEST_HEADERS, timeout=RULES_FILE_TIMEOUT)
             res.raise_for_status()
-            res.encoding = "utf-8"
-            rules_text = straighten_quotes(res.text)
-            break  # Success, stop trying other links
         except HTTPError as e:
             errors.append(f"HTTP error while downloading from {txt_url}: {e}")
         except (ConnectionError, Timeout) as e:
             errors.append(f"Network error while downloading from {txt_url}: {e}")
         except RequestException as e:
             errors.append(f"Request error while downloading from {txt_url}: {e}")
+        else:
+            res.encoding = "utf-8"
+            return straighten_quotes(res.text)
 
-        # Brief delay before retrying next link
-        if i < len(txt_links) - 1:
-            time.sleep(1)
-
-    if rules_text is None:
-        error_summary = "\n".join(f"  - {error}" for error in errors)
-        raise ValueError(
-            f"Failed to download comprehensive rules after trying"
-            f" {len(txt_links)} link(s):\n{error_summary}"
-        )
-
-    return rules_text
+    error_summary = "\n".join(f"  - {error}" for error in errors)
+    raise ValueError(
+        f"Failed to download comprehensive rules after trying"
+        f" {len(txt_urls)} link(s):\n{error_summary}"
+    )
 
 
 def parse_types(rules_text: str) -> TypeLists:
@@ -199,12 +200,12 @@ def parse_types(rules_text: str) -> TypeLists:
     # Handle land types, preserving "Power-Plant" and "Urza's"
     land_types = _split_type_list(land_types_text)
 
-    if len(creature_types) < 50:
+    if len(creature_types) < MIN_CREATURE_TYPES:
         raise ValueError(
             f"Suspiciously few creature types extracted ({len(creature_types)}); "
             "the rules page format may have changed"
         )
-    if len(land_types) < 5:
+    if len(land_types) < MIN_LAND_TYPES:
         raise ValueError(
             f"Suspiciously few land types extracted ({len(land_types)}); "
             "the rules page format may have changed"

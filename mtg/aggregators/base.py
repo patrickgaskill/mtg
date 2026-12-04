@@ -99,7 +99,7 @@ class FirstCardByKeyAggregator(Aggregator):
     def key_fields(self, key: Any) -> dict[str, Any]:
         """Row fields describing a key."""
 
-    def extra_fields(self, key: Any, card: Card, face: Face | None, /) -> dict[str, Any]:  # noqa: ARG002
+    def extra_fields(self, _key: Any, _card: Card, _face: Face | None, /) -> dict[str, Any]:
         """Additional row fields; override to add e.g. counts."""
         return {}
 

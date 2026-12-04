@@ -17,21 +17,32 @@ SAMPLE_CREATURE_TYPES = (
     "Cleric, Clown, Cockatrice, Construct, Coward, Crab, Crocodile, Cyclops, Dauthi, "
     "Demigod, Demon, Deserter, and Devil"
 )
-SAMPLE_LAND_TYPES = "Desert, Forest, Gate, Island, Lair, Locus, Mine, Mountain, Plains, Power-Plant, Swamp, Tower, and Urza's"
+SAMPLE_LAND_TYPES = (
+    "Desert, Forest, Gate, Island, Lair, Locus, Mine, Mountain, Plains, Power-Plant, Swamp, "
+    "Tower, and Urza's"
+)
 
 
 def make_rules_text(creature_types=SAMPLE_CREATURE_TYPES, land_types=SAMPLE_LAND_TYPES):
     """Build a mock comprehensive rules text with the given types."""
-    return f"""
-        Some text before...
-        All other creature types are one word long: {creature_types}.
-        More text...
-        205.3g Artifacts have their own unique set of subtypes; these subtypes are called artifact types. The artifact types are Clue, Equipment (see rule 301.5), Food, Fortification (see rule 301.6), and Vehicle (see rule 301.7).
-        205.3h Enchantments have their own unique set of subtypes; these subtypes are called enchantment types. The enchantment types are Aura (see rule 303.4), Saga (see rule 714), and Shrine.
-        205.3i Lands have their own unique set of subtypes; these subtypes are called land types. The land types are {land_types}. Of that list, the basic land types are Forest, Island, Mountain, Plains, and Swamp.
-        205.3k Instants and sorceries share their lists of subtypes; these subtypes are called spell types. The spell types are Adventure (see rule 715), Arcane, and Lesson.
-        More text...
-    """
+    lines = [
+        "Some text before...",
+        f"All other creature types are one word long: {creature_types}.",
+        "More text...",
+        "205.3g Artifacts have their own unique set of subtypes; these subtypes are called"
+        " artifact types. The artifact types are Clue, Equipment (see rule 301.5), Food,"
+        " Fortification (see rule 301.6), and Vehicle (see rule 301.7).",
+        "205.3h Enchantments have their own unique set of subtypes; these subtypes are called"
+        " enchantment types. The enchantment types are Aura (see rule 303.4), Saga"
+        " (see rule 714), and Shrine.",
+        "205.3i Lands have their own unique set of subtypes; these subtypes are called land"
+        f" types. The land types are {land_types}. Of that list, the basic land types are"
+        " Forest, Island, Mountain, Plains, and Swamp.",
+        "205.3k Instants and sorceries share their lists of subtypes; these subtypes are called"
+        " spell types. The spell types are Adventure (see rule 715), Arcane, and Lesson.",
+        "More text...",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 class TestFetchAndParseTypes:
@@ -74,7 +85,7 @@ class TestFetchAndParseTypes:
         assert "Aetherborn" in creature_types
         assert "Ally" in creature_types
         assert "Angel" in creature_types
-        assert len(creature_types) >= 50
+        assert len(creature_types) >= rules.MIN_CREATURE_TYPES
 
         # Check land types
         assert "Desert" in land_types
@@ -231,10 +242,11 @@ class TestFetchAndParseTypes:
         )
 
         # Rules text missing creature types section
-        rules_text = """
-        Some text but no creature types section.
-        205.3i Lands have their own unique set of subtypes; these subtypes are called land types. The land types are Desert. Of that list
-        """
+        rules_text = (
+            "Some text but no creature types section.\n"
+            "205.3i Lands have their own unique set of subtypes; these subtypes are called land"
+            " types. The land types are Desert. Of that list\n"
+        )
         responses.add(
             responses.GET,
             "https://media.wizards.com/CompRules.txt",
@@ -499,6 +511,8 @@ class TestTypeListsStorage:
 class TestRealRulesText:
     """Parse rules 205.3g-205.3q from the 2026-09-25 comprehensive rules."""
 
+    CREATURE_TYPE_COUNT = 324
+
     @pytest.fixture(scope="class")
     def type_lists(self):
         text = (Path(__file__).parent / "fixtures" / "comp_rules_205_3.txt").read_text(
@@ -508,29 +522,74 @@ class TestRealRulesText:
 
     def test_artifact_types(self, type_lists):
         assert type_lists.artifact == {
-            "Attraction", "Blood", "Bobblehead", "Book", "Clue", "Contraption", "Equipment",
-            "Food", "Fortification", "Gold", "Heartwood", "Incubator", "Infinity", "Junk",
-            "Lander", "Map", "Mutagen", "Powerstone", "Spacecraft", "Stone", "Treasure",
-            "Vehicle", "Vibranium",
-        }  # fmt: skip
+            "Attraction",
+            "Blood",
+            "Bobblehead",
+            "Book",
+            "Clue",
+            "Contraption",
+            "Equipment",
+            "Food",
+            "Fortification",
+            "Gold",
+            "Heartwood",
+            "Incubator",
+            "Infinity",
+            "Junk",
+            "Lander",
+            "Map",
+            "Mutagen",
+            "Powerstone",
+            "Spacecraft",
+            "Stone",
+            "Treasure",
+            "Vehicle",
+            "Vibranium",
+        }
 
     def test_enchantment_types(self, type_lists):
         assert type_lists.enchantment == {
-            "Aura", "Background", "Cartouche", "Case", "Class", "Curse", "Plan", "Role",
-            "Room", "Rune", "Saga", "Shard", "Shrine",
-        }  # fmt: skip
+            "Aura",
+            "Background",
+            "Cartouche",
+            "Case",
+            "Class",
+            "Curse",
+            "Plan",
+            "Role",
+            "Room",
+            "Rune",
+            "Saga",
+            "Shard",
+            "Shrine",
+        }
 
     def test_spell_types(self, type_lists):
         assert type_lists.spell == {"Adventure", "Arcane", "Lesson", "Omen", "Trap"}
 
     def test_land_types(self, type_lists):
         assert type_lists.land == {
-            "Cave", "Desert", "Forest", "Gate", "Island", "Lair", "Locus", "Mine", "Mountain",
-            "Plains", "Planet", "Power-Plant", "Sphere", "Swamp", "Tower", "Town", "Urza's",
-        }  # fmt: skip
+            "Cave",
+            "Desert",
+            "Forest",
+            "Gate",
+            "Island",
+            "Lair",
+            "Locus",
+            "Mine",
+            "Mountain",
+            "Plains",
+            "Planet",
+            "Power-Plant",
+            "Sphere",
+            "Swamp",
+            "Tower",
+            "Town",
+            "Urza's",
+        }
 
     def test_creature_types(self, type_lists):
-        assert len(type_lists.creature) == 324
+        assert len(type_lists.creature) == self.CREATURE_TYPE_COUNT
         assert {"Time Lord", "C'tan", "Shi'ar", "Assembly-Worker", "Zubera"} <= type_lists.creature
         assert not any("(" in t or "and " in t for t in type_lists.creature)
 

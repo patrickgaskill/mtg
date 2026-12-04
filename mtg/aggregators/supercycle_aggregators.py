@@ -114,7 +114,7 @@ class SupercycleTimeAggregator(Aggregator):
 
         for name, cycle in self.supercycles.items():
             card_dates = [
-                self.card_dates.get(card) for card in cycle["cards"] if card in self.card_dates
+                self.card_dates[card] for card in cycle["cards"] if card in self.card_dates
             ]
             if not card_dates:
                 continue

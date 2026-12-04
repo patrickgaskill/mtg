@@ -108,9 +108,6 @@ def update_types():
         elif "HTTP error" in str(e):
             logger.warning("The Magic rules website may be temporarily unavailable.")
         raise typer.Exit(1) from None
-    except Exception as e:
-        logger.error("Unexpected error fetching types: {}", e)
-        raise typer.Exit(1) from None
 
     types_file = get_paths().types_file
     try:
@@ -158,10 +155,6 @@ def run(
             help="Output directory (default: timestamped folder in data/output/)",
         ),
     ] = None,
-    serve: Annotated[
-        bool,
-        typer.Option("--serve", "-s", help="Start HTTP server and open browser after generation"),
-    ] = False,
     only: Annotated[
         list[str] | None,
         typer.Option(help="Only run specific aggregators (can specify multiple times)"),
@@ -186,9 +179,6 @@ def run(
         output_folder = paths.output / datetime.now().strftime("%Y%m%d_%H%M%S")
 
     generate(input_file, output_folder, only=only, exclude=exclude, dry_run=dry_run)
-
-    if serve and not dry_run:
-        serve_and_open_browser(output_folder)
 
 
 def generate(

@@ -287,8 +287,8 @@ class TestFunctionalReprintsAggregator:
         assert len(data) == 1
         row = data[0]
         assert row["name"] == "B"
-        assert row["count"] == 2
         assert [r["name"] for r in row["reprintObjects"]] == ["A", "C"]
+        assert row["count"] == len(row["reprintObjects"])
 
     def test_sorted_by_count_desc(self):
         agg = FunctionalReprintsAggregator()
