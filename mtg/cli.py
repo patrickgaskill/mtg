@@ -146,6 +146,7 @@ def download() -> Path:
 
 @app.command()
 def run(
+    *,
     input_file: Annotated[
         Path | None,
         typer.Option(help="Path to Scryfall bulk data file (default: latest downloaded)"),
