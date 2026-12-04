@@ -146,7 +146,6 @@ def download() -> Path:
 
 @app.command()
 def run(
-    *,
     input_file: Annotated[
         Path | None,
         typer.Option(help="Path to Scryfall bulk data file (default: latest downloaded)"),
@@ -159,10 +158,6 @@ def run(
             help="Output directory (default: timestamped folder in data/output/)",
         ),
     ] = None,
-    serve: Annotated[
-        bool,
-        typer.Option("--serve", "-s", help="Start HTTP server and open browser after generation"),
-    ] = False,
     only: Annotated[
         list[str] | None,
         typer.Option(help="Only run specific aggregators (can specify multiple times)"),
@@ -187,9 +182,6 @@ def run(
         output_folder = paths.output / datetime.now().strftime("%Y%m%d_%H%M%S")
 
     generate(input_file, output_folder, only=only, exclude=exclude, dry_run=dry_run)
-
-    if serve and not dry_run:
-        serve_and_open_browser(output_folder)
 
 
 def generate(

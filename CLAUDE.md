@@ -138,7 +138,7 @@ Constants in `constants.py` define what counts as "traditional" cards:
 ```bash
 uv run mtg download        # Download latest Scryfall bulk data
 uv run mtg update-types    # Refresh data/rules/types.json from the comprehensive rules
-uv run mtg run [--serve]   # Process cards and generate the site
+uv run mtg run             # Process cards and generate the site
 uv run mtg serve           # Serve the latest generated site
 uv run mtg make-sample     # Cut tests/fixtures/scryfall_sample.jsonl.gz from the latest bulk data
 uv run mtg all             # Full workflow: download → types → run → serve

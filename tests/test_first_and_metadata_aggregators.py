@@ -34,17 +34,19 @@ class TestIllustrationsOnDoubleFacedCards:
 
     def test_same_art_reprints_are_detected(self):
         aggregator = MostPrintingsSameArtAggregator()
-        feed(aggregator, dfc_printing("isd", "a", "b"))
-        feed(aggregator, dfc_printing("mm3", "a", "b"))
+        printings = [dfc_printing("isd", "a", "b"), dfc_printing("mm3", "a", "b")]
+        for printing in printings:
+            feed(aggregator, printing)
         (row,) = aggregator.get_sorted_data()
-        assert row["printings"] == 2
+        assert row["printings"] == len(printings)
 
     def test_new_art_counts_as_unique(self):
         aggregator = MostUniqueIllustrationsAggregator()
-        feed(aggregator, dfc_printing("isd", "a", "b"))
-        feed(aggregator, dfc_printing("mh2", "c", "d"))
+        printings = [dfc_printing("isd", "a", "b"), dfc_printing("mh2", "c", "d")]
+        for printing in printings:
+            feed(aggregator, printing)
         (row,) = aggregator.get_sorted_data()
-        assert row["illustrations"] == 2
+        assert row["illustrations"] == len(printings)
 
 
 class TestFirstCardByPowerToughness:

@@ -14,14 +14,15 @@ import shutil
 import threading
 from functools import partial
 from pathlib import Path
+from typing import Any, override
 
 import pytest
 
-playwright_api = pytest.importorskip("playwright.sync_api")
+from mtg import cli
+from mtg.aggregators import AGGREGATOR_CLASSES
+from mtg.config import Paths
 
-from mtg import cli  # noqa: E402
-from mtg.aggregators import AGGREGATOR_CLASSES  # noqa: E402
-from mtg.config import Paths  # noqa: E402
+playwright_api = pytest.importorskip("playwright.sync_api")
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -69,7 +70,8 @@ def site_url(tmp_path_factory):
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, format, *args):  # noqa: A002
+    @override
+    def log_message(self, format: str, *args: Any) -> None:
         pass
 
 

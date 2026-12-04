@@ -96,7 +96,6 @@ uv run mtg run --help
 **Basic Options:**
 - `--input-file PATH`: Specify a Scryfall bulk data file (`.jsonl.gz`, `.jsonl`, or `.json`; auto-detects latest if not specified)
 - `-o, --output PATH`: Specify output directory (default: timestamped folder in `data/output/`)
-- `-s, --serve`: Start HTTP server and open browser after generating files
 
 **Filtering Options:**
 - `--only <name>`: Run only specific aggregators (can specify multiple times)
@@ -106,8 +105,8 @@ uv run mtg run --help
 **Examples:**
 
 ```bash
-# Generate all reports and serve
-uv run mtg run --serve
+# Generate all reports, then serve the result
+uv run mtg run && uv run mtg serve
 
 # Run only specific aggregators
 uv run mtg run --only supercycle_completion_time --only foil_types_by_name

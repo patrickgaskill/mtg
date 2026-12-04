@@ -61,7 +61,8 @@ def test_all_reports_build_without_errors(raw_cards, type_lists):
 
 def test_rules_type_lists_look_complete(type_lists):
     # Guards against the parser cutting lists short again.
-    assert len(type_lists.creature) > 250
+    # Both ends of the alphabetical list, so a truncated list fails.
+    assert {"Advisor", "Aetherborn", "Time Lord", "Zombie", "Zubera"} <= type_lists.creature
     assert {"Equipment", "Vehicle", "Food", "Treasure"} <= type_lists.artifact
     assert {"Aura", "Saga", "Shrine", "Background"} <= type_lists.enchantment
     assert {"Adventure", "Arcane", "Lesson"} <= type_lists.spell
