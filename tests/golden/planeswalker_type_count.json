@@ -1,0 +1,20 @@
+[
+  {
+    "planeswalkerType": "Grist",
+    "name": "Grist, the Hunger Tide",
+    "set": "mh2",
+    "releaseDate": "2021-06-18",
+    "scryfall_uri": "https://scryfall.com/card/mh2/202/grist-the-hunger-tide",
+    "image_uri": "https://img.test/mh2/202.jpg",
+    "count": 1
+  },
+  {
+    "planeswalkerType": "Jace",
+    "name": "Jace Beleren",
+    "set": "lrw",
+    "releaseDate": "2007-10-12",
+    "scryfall_uri": "https://scryfall.com/card/lrw/71/jace-beleren",
+    "image_uri": "https://img.test/lrw/71.jpg",
+    "count": 1
+  }
+]

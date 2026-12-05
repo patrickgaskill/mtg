@@ -28,6 +28,7 @@ from .metadata_aggregators import (
     MostUniqueIllustrationsAggregator,
     PromoTypesAggregator,
 )
+from .planeswalker_aggregators import PlaneswalkerTypeCountAggregator
 from .reprint_aggregators import FunctionalReprintsAggregator
 from .supercycle_aggregators import SupercycleTimeAggregator
 from .type_aggregators import MaximalPrintedTypesAggregator, MaximalTypesWithEffectsAggregator
@@ -56,6 +57,7 @@ AGGREGATOR_CLASSES: list[type[Aggregator]] = [
     FirstLegendaryByCreatureTypeAggregator,
     TokenOnlyCreatureTypesAggregator,
     RulesOnlyCreatureTypesAggregator,
+    PlaneswalkerTypeCountAggregator,
 ]
 
 
