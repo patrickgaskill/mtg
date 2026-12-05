@@ -179,3 +179,9 @@ Package management via **uv** (the project is an installable package; `uv sync` 
 - `uv run ruff format .`: format code
 - `uv run ruff check .`: check for lint violations
 - `uv run ty check`: type check
+
+## Git
+
+- Name branches descriptively for the task (e.g. `add-planeswalker-subtype-report`,
+  `fix-supercycle-sorting`), not with an assigned `claude/<random>` name. Create a new branch
+  from `main` for each task even if the session was started on a different branch.
