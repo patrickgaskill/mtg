@@ -37,6 +37,7 @@ mtg/
 │       ├── creature_type_aggregators.py
 │       ├── first_card_aggregators.py
 │       ├── metadata_aggregators.py
+│       ├── planeswalker_aggregators.py
 │       ├── reprint_aggregators.py
 │       ├── supercycle_aggregators.py
 │       └── type_aggregators.py

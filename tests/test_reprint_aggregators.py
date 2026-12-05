@@ -2,8 +2,8 @@
 
 from mtg.aggregators.reprint_aggregators import (
     FunctionalReprintsAggregator,
-    _functional_signature,
     _normalize_oracle_text,
+    functional_signature,
 )
 from tests.helpers import feed, to_card
 
@@ -63,7 +63,7 @@ class TestFunctionalSignature:
             colors=["G"],
             type_line="Creature — Elf Druid",
         )
-        assert _functional_signature(to_card(llanowar)) == _functional_signature(to_card(fyndhorn))
+        assert functional_signature(to_card(llanowar)) == functional_signature(to_card(fyndhorn))
 
     def test_type_line_does_not_affect_signature(self):
         a = make_card(
@@ -84,7 +84,7 @@ class TestFunctionalSignature:
             colors=["G"],
             type_line="Creature — Bird",
         )
-        assert _functional_signature(to_card(a)) == _functional_signature(to_card(b))
+        assert functional_signature(to_card(a)) == functional_signature(to_card(b))
 
     def test_name_in_oracle_text_normalized(self):
         a = make_card(
@@ -99,22 +99,22 @@ class TestFunctionalSignature:
             oracle_text="Bar deals 3 damage to any target.",
             colors=["R"],
         )
-        assert _functional_signature(to_card(a)) == _functional_signature(to_card(b))
+        assert functional_signature(to_card(a)) == functional_signature(to_card(b))
 
     def test_different_mana_cost_different_signature(self):
         a = make_card(name="A", mana_cost="{G}", oracle_text="{T}: Add {G}.", colors=["G"])
         b = make_card(name="B", mana_cost="{1}{G}", oracle_text="{T}: Add {G}.", colors=["G"])
-        assert _functional_signature(to_card(a)) != _functional_signature(to_card(b))
+        assert functional_signature(to_card(a)) != functional_signature(to_card(b))
 
     def test_different_oracle_text_different_signature(self):
         a = make_card(name="A", mana_cost="{R}", oracle_text="Deal 3 damage.", colors=["R"])
         b = make_card(name="B", mana_cost="{R}", oracle_text="Deal 2 damage.", colors=["R"])
-        assert _functional_signature(to_card(a)) != _functional_signature(to_card(b))
+        assert functional_signature(to_card(a)) != functional_signature(to_card(b))
 
     def test_different_power_toughness_different_signature(self):
         a = make_card(name="A", mana_cost="{G}", power="1", toughness="1", colors=["G"])
         b = make_card(name="B", mana_cost="{G}", power="2", toughness="2", colors=["G"])
-        assert _functional_signature(to_card(a)) != _functional_signature(to_card(b))
+        assert functional_signature(to_card(a)) != functional_signature(to_card(b))
 
     def test_multi_face_signature(self):
         a = make_card(
@@ -143,7 +143,7 @@ class TestFunctionalSignature:
                 },
             ],
         )
-        assert _functional_signature(to_card(a)) == _functional_signature(to_card(b))
+        assert functional_signature(to_card(a)) == functional_signature(to_card(b))
 
     def test_multi_face_does_not_match_single_face(self):
         a = make_card(name="A", mana_cost="{R}", oracle_text="Deal 2.", colors=["R"])
@@ -160,7 +160,7 @@ class TestFunctionalSignature:
                 },
             ],
         )
-        assert _functional_signature(to_card(a)) != _functional_signature(to_card(b))
+        assert functional_signature(to_card(a)) != functional_signature(to_card(b))
 
 
 class TestFunctionalReprintsAggregator:
