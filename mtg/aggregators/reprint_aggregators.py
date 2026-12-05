@@ -31,7 +31,7 @@ def _face_signature(face: Face) -> tuple:
     )
 
 
-def functional_signature(card: Card) -> tuple:
+def _functional_signature(card: Card) -> tuple:
     """Build a functional signature for a card, excluding name and type line.
 
     Cards share a signature when they are mechanically identical: same mana cost,
@@ -105,7 +105,7 @@ class FunctionalReprintsAggregator(Aggregator):
     def get_sorted_data(self) -> list[dict[str, Any]]:
         groups: dict[tuple, list[Card]] = defaultdict(list)
         for card in self.cards_by_name.values():
-            groups[functional_signature(card)].append(card)
+            groups[_functional_signature(card)].append(card)
 
         result = []
         for cards in groups.values():

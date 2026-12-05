@@ -7,7 +7,6 @@ from typing import Any
 from mtg.card import Card, Face
 
 from .base import FirstCardByKeyAggregator, card_columns
-from .reprint_aggregators import functional_signature
 
 # Alchemy rebalanced versions of paper cards (e.g. "A-Kaito Shizuki").
 REBALANCED_PROMO_TYPE = "rebalanced"
@@ -28,9 +27,9 @@ class PlaneswalkerTypeCountAggregator(FirstCardByKeyAggregator):
     description = "Count of mechanically different planeswalker cards per planeswalker subtype"
     explanation = (
         "Counts the mechanically different planeswalker cards for each planeswalker subtype"
-        " (Jace, Chandra, ...). Reprints and functional reprints (same mana cost, rules text,"
-        " loyalty, and colors) count once, so Jace Beleren counts once no matter how often"
-        " it was printed. Double-faced cards count for the subtype of their planeswalker"
+        " (Jace, Chandra, ...), by card name: Jace Beleren counts once no matter how often"
+        " it was printed, while differently named cards count separately even when they"
+        " are functional reprints. Double-faced cards count for the subtype of their planeswalker"
         " face (e.g. Jace, Vryn's Prodigy counts for Jace). Alchemy rebalanced cards are"
         " excluded."
     )
@@ -43,7 +42,7 @@ class PlaneswalkerTypeCountAggregator(FirstCardByKeyAggregator):
 
     def __init__(self, context=None):
         super().__init__(context)
-        self.signatures: dict[Hashable, set[tuple]] = defaultdict(set)
+        self.names: dict[Hashable, set[str]] = defaultdict(set)
 
     def keys(self, card: Card) -> Iterable[tuple[Any, Face | None]]:
         if REBALANCED_PROMO_TYPE in card.promo_types:
@@ -62,13 +61,12 @@ class PlaneswalkerTypeCountAggregator(FirstCardByKeyAggregator):
         keys = list(self.keys(card))
         if not keys:
             return
-        signature = functional_signature(card)
         for key, _face in keys:
-            self.signatures[key].add(signature)
+            self.names[key].add(card.name)
         super().process_card(card)
 
     def sorted_items(self):
-        return sorted(self.best.items(), key=lambda item: (-len(self.signatures[item[0]]), item[0]))
+        return sorted(self.best.items(), key=lambda item: (-len(self.names[item[0]]), item[0]))
 
     def extra_fields(self, key, _card, _face, /):
-        return {"count": len(self.signatures[key])}
+        return {"count": len(self.names[key])}

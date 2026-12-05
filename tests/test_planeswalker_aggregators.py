@@ -82,11 +82,16 @@ def test_non_planeswalkers_and_rebalanced_cards_are_skipped():
     assert result == []
 
 
+def test_functional_reprints_with_different_names_count_separately():
+    result = rows(make_walker(), make_walker(name="Jace Beleren (Alt)"))
+    assert [(r["planeswalkerType"], r["count"]) for r in result] == [("Jace", 2)]
+
+
 def test_sorted_by_count_then_type():
     result = rows(
         make_walker(name="Chandra A", type_line="Legendary Planeswalker — Chandra"),
         make_walker(name="Ajani A", type_line="Legendary Planeswalker — Ajani"),
-        make_walker(name="Ajani B", type_line="Legendary Planeswalker — Ajani", loyalty="4"),
+        make_walker(name="Ajani B", type_line="Legendary Planeswalker — Ajani"),
         make_walker(name="Bolas A", type_line="Legendary Planeswalker — Bolas"),
     )
     assert [r["planeswalkerType"] for r in result] == ["Ajani", "Bolas", "Chandra"]
