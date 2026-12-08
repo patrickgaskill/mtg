@@ -22,6 +22,7 @@ REQUEST_HEADERS = {
 EXCLUDED_COLLECTOR_NUMBER_SETS = {
     "ana",  # Arena New Player Experience — Arena IDs
     "olgc",  # Legacy Championship — event years
+    "ounk",  # Unknown Event (online)
     "ovnt",  # Vintage Championship — event years
     "pgpx",  # Grand Prix Promos — event years
     "pnat",  # Nationals Promos — event years
@@ -29,6 +30,7 @@ EXCLUDED_COLLECTOR_NUMBER_SETS = {
     "prm",  # Magic Online Promos — Magic Online catalog IDs
     "pwor",  # World Championship Promos — event years
     "pz2",  # Treasure Chest — Magic Online catalog IDs
+    "unk",  # Unknown Event
     "wmc",  # World Magic Cup Qualifiers — event years
 }
 
