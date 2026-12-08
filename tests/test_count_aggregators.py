@@ -39,6 +39,8 @@ class TestMaxCollectorNumberBySetAggregator:
         aggregator = MaxCollectorNumberBySetAggregator()
         feed(aggregator, make_card(set="prm", collector_number="65961"))
         feed(aggregator, make_card(set="ovnt", collector_number="2018"))
+        feed(aggregator, make_card(set="unk", set_type="funny", collector_number="99"))
+        feed(aggregator, make_card(set="ounk", set_type="funny", collector_number="99"))
         assert aggregator.get_sorted_data() == []
 
     def test_counts_silver_border_and_funny_sets(self):
