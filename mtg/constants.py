@@ -159,5 +159,26 @@ LAND_TYPES = frozenset(
     }
 )
 
+CARD_TYPES = frozenset(
+    {
+        "Artifact",
+        "Battle",
+        "Conspiracy",
+        "Creature",
+        "Dungeon",
+        "Enchantment",
+        "Instant",
+        "Kindred",
+        "Land",
+        "Phenomenon",
+        "Plane",
+        "Planeswalker",
+        "Scheme",
+        "Sorcery",
+        "Tribal",
+        "Vanguard",
+    }
+)
+
 # Card types whose subtypes include creature types (CR 205.3m, 308.3).
 CREATURE_SUBTYPE_CARD_TYPES = frozenset({"Creature", "Kindred", "Tribal"})
