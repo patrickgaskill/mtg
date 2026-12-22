@@ -76,7 +76,7 @@ class MostPrintingsSameArtAggregator(Aggregator):
     description = "Which cards have been reprinted most without ever getting new art?"
     explanation = (
         "Cards with the most printings that all share the exact same illustration."
-        " Cards with any alternate art across printings are excluded."
+        " Cards with any alternate art across printings, or only one printing, are excluded."
     )
     column_defs = [
         {
@@ -120,7 +120,7 @@ class MostPrintingsSameArtAggregator(Aggregator):
                     **self.cards.get(name, {}),
                 }
                 for name, count in self.printings.items()
-                if len(self.illustrations.get(name, set())) == 1
+                if count > 1 and len(self.illustrations.get(name, set())) == 1
             ],
             key=lambda x: x["printings"],
             reverse=True,

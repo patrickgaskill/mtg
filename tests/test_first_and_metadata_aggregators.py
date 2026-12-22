@@ -82,3 +82,14 @@ def test_foil_types_include_new_treatments_but_not_other_promos():
     )
     (row,) = aggregator.get_sorted_data()
     assert row["foilTypes"] == "Cosmic Foil, Singularity Foil, Textured"
+
+
+def test_same_art_needs_more_than_one_printing():
+    aggregator = MostPrintingsSameArtAggregator()
+    feed(
+        aggregator,
+        {"name": "Once", "set": "one", "illustration_id": "a"},
+        {"name": "Twice", "set": "one", "illustration_id": "b"},
+        {"name": "Twice", "set": "two", "illustration_id": "b"},
+    )
+    assert [row["name"] for row in aggregator.get_sorted_data()] == ["Twice"]
