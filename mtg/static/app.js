@@ -1,7 +1,9 @@
 // MTG card data reports: a single-page app over manifest.json and one JSON file
 // per report. Routes live in the URL fragment so GitHub Pages can serve every
 // view from index.html: "#/" is the report list, "#/<report>" shows one report,
-// and hidden type-filter toggles are kept as "?field:keyword=0" after the name.
+// and the view is kept after the name so it can be shared: "?field:keyword=0" for
+// hidden type-filter toggles, "sort=count:desc,name:asc", and "filters=<JSON>" (an
+// AG Grid filter model).
 
 'use strict';
 
@@ -189,6 +191,8 @@ const state = {
   gridApi: null,
   currentReport: null,
   typeFilterState: {},
+  defaultSort: '',
+  viewReady: false, // sorting and filters from the URL have been applied
 };
 
 const el = (id) => document.getElementById(id);
@@ -348,11 +352,45 @@ function filterKey(filter) {
   return `${filter.field}:${filter.keyword}`;
 }
 
-function updateFilterUrl(report) {
+function currentSort(gridApi) {
+  return gridApi
+    .getColumnState()
+    .filter((column) => column.sort)
+    .sort((a, b) => a.sortIndex - b.sortIndex)
+    .map((column) => `${column.colId}:${column.sort}`)
+    .join(',');
+}
+
+// Apply the sorting and column filters in the URL, or the report's defaults.
+function applyView(params) {
+  const { gridApi } = state;
+  const sorted = (params.get('sort') ?? state.defaultSort)
+    .split(',')
+    .map((part) => part.split(':'))
+    .filter(([colId, sort]) => gridApi.getColumn(colId) && ['asc', 'desc'].includes(sort))
+    .map(([colId, sort], sortIndex) => ({ colId, sort, sortIndex }));
+  gridApi.applyColumnState({ state: sorted, defaultState: { sort: null } });
+
+  let filters = {};
+  try {
+    filters = JSON.parse(params.get('filters') ?? '{}') ?? {};
+  } catch {
+    // A damaged link still opens the report, just unfiltered.
+  }
+  const known = Object.entries(filters).filter(([colId]) => gridApi.getColumn(colId));
+  gridApi.setFilterModel(Object.fromEntries(known));
+}
+
+function updateViewUrl(report) {
+  if (!state.viewReady) return; // don't drop URL settings that aren't applied yet
   const params = new URLSearchParams();
   for (const [key, shown] of Object.entries(state.typeFilterState)) {
     if (!shown) params.set(key, '0');
   }
+  const sort = currentSort(state.gridApi);
+  if (sort !== state.defaultSort) params.set('sort', sort || 'none');
+  const filters = state.gridApi.getFilterModel();
+  if (Object.keys(filters).length > 0) params.set('filters', JSON.stringify(filters));
   const query = params.toString();
   const hash = `#/${encodeURIComponent(report.name)}${query ? `?${query}` : ''}`;
   history.replaceState(null, '', hash);
@@ -375,7 +413,6 @@ function renderTypeFilters(report, params) {
     checkbox.addEventListener('change', () => {
       state.typeFilterState[key] = checkbox.checked;
       state.gridApi?.onFilterChanged();
-      updateFilterUrl(report);
     });
     label.append(checkbox, ` Show ${filter.label}`);
     container.appendChild(label);
@@ -436,9 +473,12 @@ function showReport(report, params) {
   el('nav-select').value = report.name;
 
   if (state.currentReport === report.name) {
-    // Only the filter query changed (e.g. back/forward); sync the toggles.
+    // Only the view changed (e.g. back/forward); sync the toggles and grid.
     renderTypeFilters(report, params);
-    state.gridApi?.onFilterChanged();
+    if (state.viewReady) {
+      applyView(params);
+      state.gridApi.onFilterChanged();
+    }
     return;
   }
 
@@ -483,6 +523,8 @@ function showReport(report, params) {
     paginationPageSize: 100,
     isExternalFilterPresent,
     doesExternalFilterPass,
+    onSortChanged: () => updateViewUrl(report),
+    onFilterChanged: () => updateViewUrl(report),
     onFirstDataRendered: (event) => {
       // Fit columns to their content, except wrapping card lists: on one line those
       // push the other columns off screen. AG Grid's autoSizeAllColumns ignores
@@ -494,12 +536,18 @@ function showReport(report, params) {
 
   const gridApi = agGrid.createGrid(el('myGrid'), gridOptions);
   state.gridApi = gridApi;
+  state.defaultSort = currentSort(gridApi);
+  state.viewReady = false;
 
   loadReportData(report)
     .then((data) => {
       if (state.gridApi !== gridApi) return; // navigated away meanwhile
       gridApi.setGridOption('rowData', data);
       gridApi.setGridOption('loading', false);
+      // Read the URL again: toggles may have changed while the data loaded.
+      applyView(parseRoute().params);
+      state.viewReady = true;
+      updateViewUrl(report);
     })
     .catch((error) => {
       console.error('Error loading data:', error);

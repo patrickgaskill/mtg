@@ -8,6 +8,7 @@ install one with `uv run playwright install chromium`.
 """
 
 import http.server
+import json
 import os
 import re
 import shutil
@@ -15,6 +16,7 @@ import threading
 from functools import partial
 from pathlib import Path
 from typing import Any, override
+from urllib.parse import urlencode
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -280,12 +282,7 @@ def sorted_column(page, field):
     """Sort by a column (ascending) and return its values from top to bottom."""
     page.click(f'.ag-header-cell[col-id="{field}"] .ag-header-cell-label')
     page.wait_for_selector(f'.ag-header-cell[col-id="{field}"][aria-sort="ascending"]')
-    return page.evaluate(
-        """field => [...document.querySelectorAll('.ag-center-cols-container .ag-row')]
-            .sort((a, b) => a.getAttribute('row-index') - b.getAttribute('row-index'))
-            .map(row => row.querySelector(`[col-id="${field}"]`).textContent)""",
-        field,
-    )
+    return visible_values(page, field)
 
 
 def test_power_sorts_as_a_number(page, site_url):
@@ -390,3 +387,61 @@ def test_shortened_links_are_restored(page, site_url):
         "https://scryfall.com/card/tla/32?utm_source=api",
         foreign,
     ]
+
+
+def visible_values(page, field):
+    return page.evaluate(
+        """field => [...document.querySelectorAll('.ag-center-cols-container .ag-row')]
+            .sort((a, b) => a.getAttribute('row-index') - b.getAttribute('row-index'))
+            .map(row => row.querySelector(`[col-id="${field}"]`).textContent)""",
+        field,
+    )
+
+
+def test_sorting_is_kept_in_the_url(page, site_url):
+    page.goto(site_url + "#/first_card_by_creature_type")
+    page.wait_for_selector(".ag-row")
+    expected = sorted_column(page, "creatureType")
+    assert expected == sorted(expected)
+
+    assert page.url.endswith("?sort=creatureType%3Aasc")
+    page.reload()
+    page.wait_for_selector('.ag-header-cell[col-id="creatureType"][aria-sort="ascending"]')
+    assert visible_values(page, "creatureType") == expected
+
+
+def test_filters_in_a_shared_link_are_applied(page, site_url):
+    filters = {
+        "name": {"filterType": "text", "type": "contains", "filter": "elves"},
+        "releaseDate": {
+            "filterType": "date",
+            "type": "lessThan",
+            "dateFrom": "1994-01-01 00:00:00",
+            "dateTo": None,
+        },
+    }
+    query = urlencode({"filters": json.dumps(filters)})
+    page.goto(f"{site_url}#/first_card_by_creature_type?{query}")
+    page.wait_for_selector(".ag-row")
+    wait_for_row_count(page, 2)
+
+    assert set(visible_values(page, "name")) == {"Llanowar Elves"}
+    assert "filters=" in page.url
+
+
+@pytest.mark.parametrize("query", ["filters=%7Bbroken", "filters=null&sort=nope:asc", "sort=x"])
+def test_damaged_view_links_still_open_the_report(page, site_url, query):
+    page.goto(f"{site_url}#/first_card_by_creature_type?{query}")
+    page.wait_for_selector(".ag-row")
+
+    assert page.url.endswith("#/first_card_by_creature_type?sort=none") or page.url.endswith(
+        "#/first_card_by_creature_type"
+    )
+
+
+def test_clearing_a_default_sort_is_kept_in_the_url(page, site_url):
+    page.goto(site_url + "#/creature_type_count?sort=none")
+    page.wait_for_selector(".ag-row")
+
+    assert page.locator('.ag-header-cell[aria-sort="ascending"]').count() == 0
+    assert page.url.endswith("?sort=none")

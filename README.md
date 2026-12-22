@@ -166,7 +166,7 @@ The report site is saved to `./data/output/[timestamp]/` by default. It's a stat
 - `<report>.json`: each report's rows
 - `<report>.html`: redirects from the old one-page-per-report URLs
 
-Reports are addressed as `index.html#/<report>`, and type filter toggles are kept in the URL so filtered views can be shared. Tables are sortable and filterable, card names link to Scryfall with image previews, and the layout works on phones.
+Reports are addressed as `index.html#/<report>`, and sorting, column filters, and type toggles are kept in the URL so any view can be shared. Tables are sortable and filterable, card names link to Scryfall with image previews, and the layout works on phones.
 
 ### Automated Updates
 
