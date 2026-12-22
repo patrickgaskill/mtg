@@ -3,6 +3,7 @@
 import pytest
 
 from mtg.aggregators.creature_type_aggregators import (
+    CreatureTypeCombinationCountAggregator,
     CreatureTypeCountAggregator,
     FirstCreatureTypeByColorAggregator,
     RulesOnlyCreatureTypesAggregator,
@@ -58,6 +59,30 @@ class TestCreatureTypeCount:
         aggregator = CreatureTypeCountAggregator()
         feed(aggregator, make_card(type_line="Artifact Creature — Equipment Lizard"))
         assert aggregator.counts == {"Lizard": 1}
+
+    @pytest.mark.parametrize(
+        "aggregator_class", [CreatureTypeCountAggregator, CreatureTypeCombinationCountAggregator]
+    )
+    def test_reprints_count_once(self, aggregator_class):
+        aggregator = aggregator_class()
+        feed(
+            aggregator,
+            make_card(name="A", set="one"),
+            make_card(name="A", set="two"),
+            make_card(name="B"),
+        )
+        assert [row["count"] for row in aggregator.get_sorted_data()] == [2]
+
+    def test_rarest_types_come_first_by_distinct_cards(self):
+        aggregator = CreatureTypeCountAggregator()
+        feed(
+            aggregator,
+            make_card(name="A"),
+            make_card(name="B"),
+            *(make_card(name="C", set=s, type_line="Creature — Atog") for s in "xyz"),
+        )
+        rows = [(row["creatureType"], row["count"]) for row in aggregator.get_sorted_data()]
+        assert rows == [("Atog", 1), ("Elf", 2)]
 
 
 class TestFirstCreatureTypeByColor:

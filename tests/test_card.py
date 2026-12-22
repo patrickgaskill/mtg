@@ -51,6 +51,15 @@ class TestFaces:
         assert card.creature_subtypes == ("Human", "Insect", "Wizard")
 
 
+class TestDistinctName:
+    def test_reversible_card_matches_its_regular_printing(self):
+        assert make(name="Sol Ring // Sol Ring").distinct_name == "Sol Ring"
+
+    def test_other_names_are_unchanged(self):
+        assert make(name="Sol Ring").distinct_name == "Sol Ring"
+        assert make(name="Fire // Ice").distinct_name == "Fire // Ice"
+
+
 class TestLink:
     def test_single_faced_card(self):
         card = make(

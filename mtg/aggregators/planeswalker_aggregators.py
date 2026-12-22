@@ -1,7 +1,6 @@
 """Aggregators for planeswalker subtypes."""
 
-from collections import defaultdict
-from collections.abc import Hashable, Iterable
+from collections.abc import Iterable
 from typing import Any
 
 from mtg.card import Card, Face
@@ -40,10 +39,6 @@ class PlaneswalkerTypeCountAggregator(FirstCardByKeyAggregator):
         *card_columns(),
     ]
 
-    def __init__(self, context=None):
-        super().__init__(context)
-        self.names: dict[Hashable, set[str]] = defaultdict(set)
-
     def keys(self, card: Card) -> Iterable[tuple[Any, Face | None]]:
         if REBALANCED_PROMO_TYPE in card.promo_types:
             return
@@ -56,14 +51,6 @@ class PlaneswalkerTypeCountAggregator(FirstCardByKeyAggregator):
 
     def key_fields(self, key: str) -> dict[str, Any]:
         return {"planeswalkerType": key}
-
-    def process_card(self, card: Card) -> None:
-        keys = list(self.keys(card))
-        if not keys:
-            return
-        for key, _face in keys:
-            self.names[key].add(card.name)
-        super().process_card(card)
 
     def sorted_items(self):
         return sorted(self.best.items(), key=lambda item: (-len(self.names[item[0]]), item[0]))

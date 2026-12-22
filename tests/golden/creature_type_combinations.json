@@ -6,7 +6,7 @@
     "releaseDate": "1993-08-05",
     "scryfall_uri": "https://scryfall.com/card/lea/40a/serra-angel",
     "image_uri": "https://img.test/lea/40a.jpg",
-    "count": 2
+    "count": 1
   },
   {
     "combination": "Bear",
@@ -15,7 +15,7 @@
     "releaseDate": "1993-08-05",
     "scryfall_uri": "https://scryfall.com/card/lea/198/grizzly-bears",
     "image_uri": "https://img.test/lea/198.jpg",
-    "count": 2
+    "count": 1
   },
   {
     "combination": "Druid Elf",
@@ -24,7 +24,7 @@
     "releaseDate": "1993-08-05",
     "scryfall_uri": "https://scryfall.com/card/lea/210/llanowar-elves",
     "image_uri": "https://img.test/lea/210.jpg",
-    "count": 3
+    "count": 2
   },
   {
     "combination": "Dog",
@@ -69,7 +69,7 @@
     "releaseDate": "2011-09-30",
     "scryfall_uri": "https://scryfall.com/card/isd/51/delver-of-secrets--insectile-aberration",
     "image_uri": "https://img.test/isd/51-front.jpg",
-    "count": 2
+    "count": 1
   },
   {
     "combination": "Giant",

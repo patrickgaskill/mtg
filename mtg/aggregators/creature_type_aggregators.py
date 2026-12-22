@@ -47,8 +47,8 @@ class CreatureTypeCountAggregator(CreatureTypeAggregator):
     description = "Count of cards for each creature subtype"
     explanation = (
         "Counts how many distinct cards exist for each creature subtype, sorted ascending"
-        " to highlight the rarest types. Excludes Changelings and other"
-        ' "all creature types" cards.'
+        " to highlight the rarest types. Reprints of a card count once. Excludes"
+        ' Changelings and other "all creature types" cards.'
     )
     column_defs = [
         CREATURE_TYPE_COLUMN,
@@ -58,10 +58,10 @@ class CreatureTypeCountAggregator(CreatureTypeAggregator):
     prefer_latest = True
 
     def sorted_items(self):
-        return sorted(self.best.items(), key=lambda item: self.counts[item[0]])
+        return sorted(self.best.items(), key=lambda item: len(self.names[item[0]]))
 
     def extra_fields(self, key, _card, _face, /):
-        return {"count": self.counts[key]}
+        return {"count": len(self.names[key])}
 
 
 class FirstCardByCreatureTypeAggregator(CreatureTypeAggregator):
@@ -85,7 +85,8 @@ class CreatureTypeCombinationCountAggregator(CreatureTypeAggregator):
     description = "Unique creature subtype combinations and their first cards"
     explanation = (
         "Every unique combination of creature subtypes (e.g., Human Wizard, Elf Warrior),"
-        " with the first card printed for each combination and how many cards share it."
+        " with the first card printed for each combination and how many"
+        " distinct cards share it."
     )
     column_defs = [
         {"field": "combination", "headerName": "Type Combination", "width": 250},
@@ -102,7 +103,7 @@ class CreatureTypeCombinationCountAggregator(CreatureTypeAggregator):
         return {"combination": " ".join(key)}
 
     def extra_fields(self, key, _card, _face, /):
-        return {"count": self.counts[key]}
+        return {"count": len(self.names[key])}
 
 
 class FirstCreatureTypeByColorAggregator(CreatureTypeAggregator):

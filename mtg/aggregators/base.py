@@ -77,8 +77,8 @@ class FirstCardByKeyAggregator(Aggregator):
 
     Subclasses implement `keys`, yielding each key for a card along with the face
     whose image should represent it (or None for the card's default image), and
-    `key_fields`, turning a key into row fields. How many cards produced each key
-    is tracked in `self.counts`.
+    `key_fields`, turning a key into row fields. `self.counts` tracks how many
+    printings produced each key, and `self.names` which distinct card names did.
     """
 
     # Keep the most recent card per key instead of the earliest.
@@ -90,6 +90,7 @@ class FirstCardByKeyAggregator(Aggregator):
         super().__init__(context)
         self.best: dict[Hashable, tuple[Card, Face | None]] = {}
         self.counts: dict[Hashable, int] = defaultdict(int)
+        self.names: dict[Hashable, set[str]] = defaultdict(set)
 
     @abstractmethod
     def keys(self, card: Card) -> Iterable[tuple[Hashable, Face | None]]:
@@ -106,6 +107,7 @@ class FirstCardByKeyAggregator(Aggregator):
     def process_card(self, card: Card) -> None:
         for key, face in self.keys(card):
             self.counts[key] += 1
+            self.names[key].add(card.distinct_name)
             current = self.best.get(key)
             if current is None or self._is_better(card, current[0]):
                 self.best[key] = (card, face)

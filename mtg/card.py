@@ -118,6 +118,12 @@ class Card:
     def is_token(self) -> bool:
         return self.layout in TOKEN_LAYOUTS
 
+    @property
+    def distinct_name(self) -> str:
+        """Name for counting distinct cards: reversible cards are named "X // X"."""
+        front, separator, back = self.name.partition(" // ")
+        return front if separator and front == back else self.name
+
     def link(self, face: Face | None = None) -> dict[str, str]:
         """Scryfall link and image for report rows, preferring the face's own image."""
         return {
