@@ -8,6 +8,7 @@ from mtg.constants import (
     FOIL_PROMO_SUFFIX,
     IRREGULAR_FOIL_PROMO_TYPES,
     MODERN_FOIL_CUTOFF_DATE,
+    MULTIWORD_FOIL_PROMO_TYPES,
     SPECIAL_FOIL_SETS,
 )
 
@@ -232,12 +233,26 @@ class PromoTypesAggregator(Aggregator):
         ]
 
 
+def foil_label(promo_type: str) -> str | None:
+    """Readable name of a foil promo type ("surgefoil" -> "Surge Foil"), or None for others."""
+    known = IRREGULAR_FOIL_PROMO_TYPES | MULTIWORD_FOIL_PROMO_TYPES
+    if promo_type in known:
+        return known[promo_type]
+    if promo_type.endswith(FOIL_PROMO_SUFFIX):
+        return f"{promo_type.removesuffix(FOIL_PROMO_SUFFIX).capitalize()} Foil".strip()
+    return None
+
+
 class FoilTypesAggregator(Aggregator):
     """Aggregate foil types by card name."""
 
     name = "foil_types_by_name"
     display_name = "Foil Types by Card Name"
     description = "Which cards come in the most kinds of foil?"
+    explanation = (
+        "Lists every foil treatment each card name has had. Premodern Foil is a regular foil"
+        " from before 8th Edition (July 2003), and Modern Foil is a regular foil since then."
+    )
     column_defs = [
         {
             "field": "name",
@@ -275,30 +290,28 @@ class FoilTypesAggregator(Aggregator):
             return
 
         # Filter promo types for actual foil types
-        foil_promo_types = {
-            promo_type
-            for promo_type in card.promo_types
-            if promo_type.endswith(FOIL_PROMO_SUFFIX) or promo_type in IRREGULAR_FOIL_PROMO_TYPES
+        foil_labels = {
+            label for promo_type in card.promo_types if (label := foil_label(promo_type))
         }
-        if foil_promo_types:
-            self.data[name].update(foil_promo_types)
+        if foil_labels:
+            self.data[name].update(foil_labels)
 
         # From the Vault have their own foil type
         if card.set_type == "from_the_vault":
-            self.data[name].add("from_the_vault")
+            self.data[name].add("From the Vault")
 
         # TODO: handle SDCC planeswalkers
 
         # Calculate which era of traditional foil applies
         if "foil" in card.finishes:
             if card.released_date and card.released_date < MODERN_FOIL_CUTOFF_DATE:
-                self.data[name].add("premodern_foil")
+                self.data[name].add("Premodern Foil")
             else:
-                self.data[name].add("modern_foil")
+                self.data[name].add("Modern Foil")
 
         # Check for etched finish
         if "etched" in card.finishes:
-            self.data[name].add("etched")
+            self.data[name].add("Etched")
 
     def get_sorted_data(self) -> list[dict[str, Any]]:
         return [

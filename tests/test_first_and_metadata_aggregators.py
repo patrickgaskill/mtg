@@ -81,4 +81,4 @@ def test_foil_types_include_new_treatments_but_not_other_promos():
         },
     )
     (row,) = aggregator.get_sorted_data()
-    assert row["foilTypes"] == "cosmicfoil, singularityfoil, textured"
+    assert row["foilTypes"] == "Cosmic Foil, Singularity Foil, Textured"

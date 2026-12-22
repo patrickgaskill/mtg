@@ -192,9 +192,9 @@ def test_switching_reports_replaces_the_grid(page, site_url):
     page.goto(site_url + "#/most_functional_reprints")
     page.wait_for_selector(".ag-row")
 
-    page.select_option("#nav-select", "foil_types_by_name")
+    page.select_option("#nav-select", "promo_types_by_name")
     page.wait_for_function(
-        "document.querySelector('#report-title').textContent === 'Foil Types by Card Name'"
+        "document.querySelector('#report-title').textContent === 'Promo Types by Card Name'"
     )
     page.wait_for_selector(".ag-row")
 
