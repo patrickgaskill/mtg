@@ -214,11 +214,13 @@ def test_supercycle_rows_link_each_card(page, site_url):
     assert page.locator(".ag-row a.card-link", has_text="Dryad Arbor").count() == 1
 
 
-def test_unknown_report_shows_error(page, site_url):
-    page.goto(site_url + "#/nope")
+@pytest.mark.parametrize("name", ["nope", "%"])
+def test_unknown_report_shows_error_and_report_list(page, site_url, name):
+    page.goto(f"{site_url}#/{name}")
     page.wait_for_selector("#app-error:not([hidden])")
 
-    assert "Unknown report" in page.text_content("#app-error")
+    assert page.text_content("#app-error") == f'Unknown report "{name}".'
+    assert page.locator("#report-list li").first.is_visible()
 
 
 def test_no_horizontal_scroll_on_phones(page, site_url):

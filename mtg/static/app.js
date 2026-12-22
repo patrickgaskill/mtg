@@ -180,10 +180,18 @@ const state = {
 
 const el = (id) => document.getElementById(id);
 
+function decodeName(name) {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name; // malformed escape such as "%"; reported as an unknown report
+  }
+}
+
 function parseRoute() {
   const hash = window.location.hash.replace(/^#\/?/, '');
   const [name, query = ''] = hash.split('?');
-  return { name: decodeURIComponent(name), params: new URLSearchParams(query) };
+  return { name: decodeName(name), params: new URLSearchParams(query) };
 }
 
 function showError(message) {
