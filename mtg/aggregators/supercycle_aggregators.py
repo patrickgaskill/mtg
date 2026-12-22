@@ -141,15 +141,10 @@ class SupercycleTimeAggregator(Aggregator):
                 if card_name in self.card_data:
                     card_objects.append(self.card_data[card_name])
                 else:
+                    card_objects.append({"name": card_name, "missing": True})
                     self.warnings.append(
                         f"Supercycle '{name}' references card '{card_name}' with no processed data"
                     )
-
-            if not card_objects:
-                self.warnings.append(
-                    f"Error: Supercycle '{name}' has no valid card data; skipping from results"
-                )
-                continue
 
             result.append(
                 {

@@ -27,10 +27,15 @@ class CardLinkRenderer {
     // The supercycle aggregator provides an array of card objects via cardLinkData.
     // Other aggregators provide a single card name string (treated as-is, not split).
     let cardNames;
+    const missing = new Set();
     const linkDataField = colDef.cardLinkData;
     if (linkDataField && cardData[linkDataField] && Array.isArray(cardData[linkDataField])) {
       // Extract card names from the structured data (supercycles)
       cardNames = cardData[linkDataField].map(cardObj => cardObj.name);
+      // Cards Scryfall doesn't have, such as unreleased supercycle members
+      for (const cardObj of cardData[linkDataField]) {
+        if (cardObj.missing) missing.add(cardObj.name);
+      }
     } else {
       // Single card name - treat as complete name even if it contains commas
       cardNames = [value];
@@ -39,6 +44,14 @@ class CardLinkRenderer {
     cardNames.forEach((cardName, index) => {
       if (index > 0) {
         this.eGui.appendChild(document.createTextNode(', '));
+      }
+
+      if (missing.has(cardName)) {
+        const label = document.createElement('span');
+        label.className = 'card-missing';
+        label.textContent = `${cardName} (not on Scryfall)`;
+        this.eGui.appendChild(label);
+        return;
       }
 
       const link = document.createElement('a');

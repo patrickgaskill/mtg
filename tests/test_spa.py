@@ -246,6 +246,15 @@ def test_supercycle_rows_link_each_card(page, site_url):
     assert page.locator(".ag-row a.card-link", has_text="Dryad Arbor").count() == 1
 
 
+def test_supercycle_cards_missing_from_scryfall_are_marked(page, site_url):
+    page.goto(site_url + "#/supercycle_completion_time")
+    page.wait_for_selector(".ag-row")
+
+    assert page.locator(".card-missing").all_text_contents() == [
+        "Nonexistent Card (not on Scryfall)"
+    ]
+
+
 @pytest.mark.parametrize("name", ["nope", "%"])
 def test_unknown_report_shows_error_and_report_list(page, site_url, name):
     page.goto(f"{site_url}#/{name}")

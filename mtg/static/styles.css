@@ -127,6 +127,11 @@ h1 {
   text-decoration: underline;
 }
 
+.card-missing {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
 .tippy-box { background-color: #333; }
 
 .tippy-box[data-theme~='card'] {
