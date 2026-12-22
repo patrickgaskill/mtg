@@ -7,7 +7,7 @@ This project fetches Magic: The Gathering card data from Scryfall, processes it,
 - Fetches the latest MTG card data from Scryfall
 - Updates creature and land type lists from the latest MTG rules
 - Generates interactive reports with sortable, filterable tables using AG Grid
-- 23 reports, from card counts and foil types to creature type firsts, functional reprints, and maximal type lines (run `uv run mtg list` for all of them)
+- Reports ranging from card counts and foil types to creature type firsts, functional reprints, and maximal type lines (run `uv run mtg list` for all of them)
 - Automatically updates and publishes reports daily
 
 ## Setup
@@ -53,7 +53,7 @@ Shows information about downloaded data, type files, and available aggregators.
 ```bash
 uv run mtg list
 ```
-Displays all available aggregators in a formatted table.
+Lists every report with its description.
 
 **📥 Download Data**
 ```bash
@@ -170,7 +170,7 @@ Reports are addressed as `index.html#/<report>`, and type filter toggles are kep
 
 This repository is set up with GitHub Actions to automatically update the data and regenerate the reports daily. The workflow:
 
-1. Runs at 09:00 UTC daily (4:00 AM or 5:00 AM ET, depending on daylight saving time)
+1. Is scheduled for 09:23 UTC daily; GitHub sometimes starts it hours late. It also runs on every push to `main`
 2. Downloads the latest card data from Scryfall
 3. Updates the creature and land type lists
 4. Generates all reports

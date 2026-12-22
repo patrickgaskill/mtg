@@ -153,7 +153,7 @@ supercycles:
       - Timmy, Power Gamer
 
   - name: Praetors
-    finished: true # New Capenna versions completed the cycle
+    finished: true # One per set from Kaldheim on; Elesh Norn in Phyrexia: All Will Be One completed it
     cards:
       - Elesh Norn, Mother of Machines
       - Jin-Gitaxias, Progress Tyrant

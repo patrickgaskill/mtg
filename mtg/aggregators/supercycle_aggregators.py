@@ -48,7 +48,7 @@ class SupercycleTimeAggregator(Aggregator):
     description = "Time to complete supercycles"
     explanation = (
         "Learn more about supercycles on the"
-        ' <a href="https://mtg.fandom.com/wiki/Mega_mega_cycle"'
+        ' <a href="https://mtg.wiki/page/Mega_cycle"'
         ' target="_blank" rel="noopener noreferrer">MTG Wiki</a>.'
     )
     column_defs = [
