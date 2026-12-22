@@ -81,7 +81,7 @@
     "image_uri": "https://img.test/isd/51-front.jpg"
   },
   {
-    "creatureType": "Insect",
+    "creatureType": "Wizard",
     "color": "Blue",
     "name": "Delver of Secrets // Insectile Aberration",
     "set": "isd",
@@ -90,13 +90,13 @@
     "image_uri": "https://img.test/isd/51-front.jpg"
   },
   {
-    "creatureType": "Wizard",
+    "creatureType": "Insect",
     "color": "Blue",
     "name": "Delver of Secrets // Insectile Aberration",
     "set": "isd",
     "releaseDate": "2011-09-30",
     "scryfall_uri": "https://scryfall.com/card/isd/51/delver-of-secrets--insectile-aberration",
-    "image_uri": "https://img.test/isd/51-front.jpg"
+    "image_uri": "https://img.test/isd/51-back.jpg"
   },
   {
     "creatureType": "Giant",

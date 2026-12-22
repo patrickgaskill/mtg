@@ -114,7 +114,8 @@ class FirstCreatureTypeByColorAggregator(CreatureTypeAggregator):
     explanation = (
         "The first card printed for each combination of creature type and color (e.g.,"
         " the first red Whale, the first green Giraffe), tracking when each type first"
-        " appeared in each color."
+        " appeared in each color. Each face of a double-faced card counts for its own"
+        " types and colors."
     )
     column_defs = [
         CREATURE_TYPE_COLUMN,
@@ -129,8 +130,14 @@ class FirstCreatureTypeByColorAggregator(CreatureTypeAggregator):
     def keys(self, card: Card) -> Iterable[tuple[Any, Face | None]]:
         if card.is_all_creature_types:
             return ()
-        colors = [COLOR_NAMES.get(c, c) for c in card.colors] or ["Colorless"]
-        return (((subtype, color), None) for subtype in card.creature_subtypes for color in colors)
+        # Double-faced cards have types and colors per face, so pair them face by face.
+        keys: dict[tuple[str, str], Face] = {}
+        for face in card.faces:
+            colors = [COLOR_NAMES.get(c, c) for c in face.colors] or ["Colorless"]
+            for subtype in face.creature_subtypes:
+                for color in colors:
+                    keys.setdefault((subtype, color), face)
+        return keys.items()
 
     def key_fields(self, key: tuple[str, str]) -> dict[str, Any]:
         subtype, color = key

@@ -4,6 +4,7 @@ import pytest
 
 from mtg.aggregators.creature_type_aggregators import (
     CreatureTypeCountAggregator,
+    FirstCreatureTypeByColorAggregator,
     RulesOnlyCreatureTypesAggregator,
     TokenOnlyCreatureTypesAggregator,
 )
@@ -57,6 +58,61 @@ class TestCreatureTypeCount:
         aggregator = CreatureTypeCountAggregator()
         feed(aggregator, make_card(type_line="Artifact Creature — Equipment Lizard"))
         assert aggregator.counts == {"Lizard": 1}
+
+
+class TestFirstCreatureTypeByColor:
+    @staticmethod
+    def rows(*cards):
+        aggregator = FirstCreatureTypeByColorAggregator()
+        feed(aggregator, *cards)
+        return {
+            (row["creatureType"], row["color"]): row["image_uri"]
+            for row in aggregator.get_sorted_data()
+        }
+
+    def test_double_faced_card_uses_each_faces_colors(self):
+        # Scryfall puts colors only on the faces of transform and modal cards.
+        card = make_card(
+            name="Plargg, Dean of Chaos // Augusta, Dean of Order",
+            type_line="Legendary Creature — Orc Shaman // Legendary Creature — Human Cleric",
+            layout="modal_dfc",
+            card_faces=[
+                {
+                    "type_line": "Legendary Creature — Orc Shaman",
+                    "colors": ["R"],
+                    "image_uris": {"normal": "front.jpg"},
+                },
+                {
+                    "type_line": "Legendary Creature — Human Cleric",
+                    "colors": ["W"],
+                    "image_uris": {"normal": "back.jpg"},
+                },
+            ],
+        )
+        assert self.rows(card) == {
+            ("Orc", "Red"): "front.jpg",
+            ("Shaman", "Red"): "front.jpg",
+            ("Human", "White"): "back.jpg",
+            ("Cleric", "White"): "back.jpg",
+        }
+
+    def test_colorless_face_stays_colorless(self):
+        card = make_card(
+            layout="transform",
+            card_faces=[{"type_line": "Artifact Creature — Golem", "colors": []}],
+        )
+        assert set(self.rows(card)) == {("Golem", "Colorless")}
+
+    def test_faces_without_colors_use_the_cards(self):
+        card = make_card(
+            layout="adventure",
+            colors=["R"],
+            card_faces=[
+                {"type_line": "Creature — Giant"},
+                {"type_line": "Instant — Adventure"},
+            ],
+        )
+        assert set(self.rows(card)) == {("Giant", "Red")}
 
 
 class TestTokenOnlyCreatureTypes:
