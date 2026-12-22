@@ -177,6 +177,32 @@ h1 {
   color: var(--text-muted);
 }
 
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.button {
+  padding: 6px 12px;
+  font: inherit;
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) { border-color: var(--accent); }
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* Larger touch targets on devices without hover (phones/tablets) */
 @media (hover: none) and (pointer: coarse) {
   #myGrid {
@@ -184,7 +210,8 @@ h1 {
     --ag-header-height: 48px;
   }
 
-  .filter-toggles label {
+  .filter-toggles label,
+  .button {
     min-height: 44px;
   }
 

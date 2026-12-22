@@ -445,3 +445,19 @@ def test_clearing_a_default_sort_is_kept_in_the_url(page, site_url):
 
     assert page.locator('.ag-header-cell[aria-sort="ascending"]').count() == 0
     assert page.url.endswith("?sort=none")
+
+
+def test_csv_download_has_the_filtered_rows(page, site_url):
+    filters = {"name": {"filterType": "text", "type": "contains", "filter": "dryad"}}
+    query = urlencode({"filters": json.dumps(filters)})
+    page.goto(f"{site_url}#/first_card_by_creature_type?{query}")
+    page.wait_for_selector("#download-csv:enabled")
+
+    with page.expect_download() as download:
+        page.click("#download-csv")
+
+    assert download.value.suggested_filename == "first_card_by_creature_type.csv"
+    header, *lines = Path(download.value.path()).read_text(encoding="utf-8-sig").splitlines()
+    assert header == '"Creature Type","First Card","Set","Release Date"'
+    assert lines
+    assert all("Dryad Arbor" in line for line in lines)

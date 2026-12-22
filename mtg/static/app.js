@@ -337,6 +337,7 @@ function destroyGrid() {
     state.gridApi = null;
   }
   state.currentReport = null;
+  el('download-csv').disabled = true;
 }
 
 function showHome() {
@@ -547,6 +548,7 @@ function showReport(report, params) {
       // Read the URL again: toggles may have changed while the data loaded.
       applyView(parseRoute().params);
       state.viewReady = true;
+      el('download-csv').disabled = false;
       updateViewUrl(report);
     })
     .catch((error) => {
@@ -579,6 +581,10 @@ function route() {
   }
   showReport(report, params);
 }
+
+el('download-csv').addEventListener('click', () => {
+  state.gridApi?.exportDataAsCsv({ fileName: `${state.currentReport}.csv` });
+});
 
 fetchJson('manifest.json')
   .then((manifest) => {
