@@ -212,8 +212,9 @@ def generate(
         return
 
     logger.info("Processing cards through {} aggregators...", len(aggregators))
+    set_names: dict[str, str] = {}
     try:
-        process_cards(scryfall.iter_cards(input_file), aggregators, type_lists)
+        process_cards(scryfall.iter_cards(input_file), aggregators, type_lists, set_names=set_names)
     except TooManyErrors as e:
         logger.critical("{}", e)
         raise typer.Exit(1) from None
@@ -224,6 +225,7 @@ def generate(
         reports,
         generated_at=datetime.now(UTC),
         data_date=scryfall.data_date(input_file),
+        set_names=set_names,
     )
 
     for report in reports:

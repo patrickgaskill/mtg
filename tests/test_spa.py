@@ -159,7 +159,12 @@ def test_home_search_filters_reports_and_sections(page, site_url):
 
 
 def test_home_shows_the_card_data_date(page, site_url):
-    manifest = {"generatedAt": "2026-01-02 08:04 UTC", "dataDate": "2026-01-01", "reports": []}
+    manifest = {
+        "generatedAt": "2026-01-02 08:04 UTC",
+        "dataDate": "2026-01-01",
+        "reports": [],
+        "setNames": {},
+    }
     page.route("**/manifest.json", lambda route: route.fulfill(json=manifest))
     page.goto(site_url)
     page.wait_for_selector("#home-view:not([hidden])")
@@ -321,3 +326,11 @@ def test_long_card_lists_wrap_and_leave_other_columns_visible(page, site_url):
         }""",
         timeout=5000,
     )
+
+
+def test_sets_show_their_name_and_code(page, site_url):
+    page.goto(site_url + "#/first_card_by_power_toughness")
+    page.wait_for_selector(".ag-row")
+
+    sets = page.locator('.ag-row [col-id="set"]').all_text_contents()
+    assert "Limited Edition Alpha (LEA)" in sets

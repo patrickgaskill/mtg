@@ -74,7 +74,7 @@ def card_columns(header: str = "First Card") -> list[dict[str, Any]]:
     """Column definitions for the card name, set, and release date of a row."""
     return [
         {"field": "name", "headerName": header, "width": 200, "cellRenderer": "cardLinkRenderer"},
-        {"field": "set", "headerName": "Set", "width": 80},
+        {"field": "set", "headerName": "Set", "width": 200},
         {"field": "releaseDate", "headerName": "Release Date", "width": 120},
     ]
 

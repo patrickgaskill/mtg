@@ -34,7 +34,7 @@ class CountAggregator(Aggregator):
             col_def["cellRenderer"] = "cardLinkRenderer"
             col_def["width"] = 200
         elif field == "set":
-            col_def["width"] = 80
+            col_def["width"] = 200
         return col_def
 
     def process_card(self, card: Card) -> None:
@@ -120,7 +120,7 @@ class MaxCollectorNumberBySetAggregator(Aggregator):
         " uses years as collector numbers."
     )
     column_defs = [
-        {"field": "set", "headerName": "Set", "width": 80},
+        {"field": "set", "headerName": "Set", "width": 200},
         {
             "field": "maxNumber",
             "headerName": "Max Collector Number",

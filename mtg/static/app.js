@@ -375,12 +375,21 @@ function compareAsNumbers(a, b) {
   return x === y ? String(a).localeCompare(String(b)) : x - y;
 }
 
+// "Limited Edition Alpha (LEA)", so sets can be found by name or code.
+function setLabel(code) {
+  const name = state.manifest.setNames[code];
+  return name ? `${name} (${code.toUpperCase()})` : code;
+}
+
 // Turn the manifest's sorting options (see Aggregator.column_defs) into comparators.
 function toGridColumn({ sortAs, sortField, ...colDef }) {
   if (sortField) {
     colDef.comparator = (_a, _b, nodeA, nodeB) => nodeA.data[sortField] - nodeB.data[sortField];
   } else if (sortAs === 'number') {
     colDef.comparator = compareAsNumbers;
+  }
+  if (colDef.field === 'set') {
+    colDef.valueGetter = ({ data }) => setLabel(data?.set);
   }
   return colDef;
 }

@@ -60,9 +60,11 @@ def write_site(
     reports: list[Report],
     generated_at: datetime,
     data_date: str | None = None,
+    set_names: dict[str, str] | None = None,
 ) -> None:
     """Write the site. `generated_at` must be timezone-aware; `data_date` is the day
-    Scryfall last updated the card data, if known."""
+    Scryfall last updated the card data, if known. The app shows `set_names` (names by
+    set code) in place of the bare codes in rows."""
     output_folder.mkdir(parents=True, exist_ok=True)
 
     for name in STATIC_FILES:
@@ -71,6 +73,7 @@ def write_site(
     manifest = {
         "generatedAt": generated_at.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "dataDate": data_date,
+        "setNames": dict(sorted((set_names or {}).items())),
         "reports": [report_manifest_entry(report) for report in reports],
     }
     _write_json(output_folder / "manifest.json", manifest)
