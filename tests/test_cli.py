@@ -8,6 +8,7 @@ import pytest
 from typer.testing import CliRunner
 
 from mtg import cli
+from mtg.aggregators import create_aggregators
 from mtg.rules import TypeLists
 from mtg.scryfall import ScryfallError
 
@@ -106,6 +107,18 @@ class TestRun:
         assert result.exit_code == 0, result.output
         manifest = json.loads((output / "manifest.json").read_text())
         assert [report["name"] for report in manifest["reports"]] == ["count_cards_by_name"]
+
+    @pytest.mark.parametrize("option", ["--only", "--exclude"])
+    def test_unknown_report_name_exits_nonzero(self, data_dir, option):
+        sample = str(FIXTURES / "sample_cards.jsonl")
+
+        result = invoke(data_dir, "run", "--input-file", sample, option, "foil_types", "--dry-run")
+
+        assert result.exit_code == 1
+
+    def test_unknown_report_name_suggests_a_close_match(self):
+        with pytest.raises(ValueError, match="Did you mean 'foil_types_by_name'"):
+            create_aggregators(only=["foil_types_by_nam"])
 
     def test_dry_run_writes_nothing(self, data_dir):
         output = data_dir / "site"

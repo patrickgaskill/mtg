@@ -192,7 +192,11 @@ def generate(
     paths = get_paths()
     type_lists = load_type_lists(paths.types_file)
     context = AggregatorContext(type_lists=type_lists, supercycles_file=paths.supercycles_file)
-    aggregators = create_aggregators(context, only=only, exclude=exclude)
+    try:
+        aggregators = create_aggregators(context, only=only, exclude=exclude)
+    except ValueError as e:
+        logger.error("{} Run `mtg list` to see every report.", e)
+        raise typer.Exit(1) from None
     if not aggregators:
         logger.warning(
             "No aggregators selected. Available: {}", [cls.name for cls in AGGREGATOR_CLASSES]
