@@ -55,7 +55,7 @@ class FunctionalReprintsAggregator(Aggregator):
 
     name = "most_functional_reprints"
     display_name = "Cards with the Most Functional Reprints"
-    description = "Cards with the most functional reprints"
+    description = "Which cards have been reprinted most under other names?"
     explanation = (
         "A **functional reprint** is a newer card that is mechanically identical to"
         " an older card: same card types, mana cost, rules text, power/toughness, loyalty,"

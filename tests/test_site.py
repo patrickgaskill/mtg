@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta, timezone
 from mtg.aggregators.count_aggregators import FinishesByNameAggregator
 from mtg.aggregators.type_aggregators import MaximalPrintedTypesAggregator
 from mtg.pipeline import Report
-from mtg.site import write_site
+from mtg.site import encode_rows, write_site
 
 
 def test_writes_manifest_data_and_redirects(tmp_path):
@@ -35,7 +35,7 @@ def test_writes_manifest_data_and_redirects(tmp_path):
     assert finishes["explanationHtml"].startswith("<p>")
     assert maximal["typeFilters"] == MaximalPrintedTypesAggregator.type_filters
 
-    assert json.loads((tmp_path / "count_finishes_by_name.json").read_text()) == rows
+    assert json.loads((tmp_path / "count_finishes_by_name.json").read_text()) == encode_rows(rows)
 
     redirect = (tmp_path / "count_finishes_by_name.html").read_text()
     assert "index.html#/count_finishes_by_name" in redirect
@@ -50,3 +50,30 @@ def test_markdown_explanations_are_rendered(tmp_path):
 
     (entry,) = json.loads((tmp_path / "manifest.json").read_text())["reports"]
     assert entry["explanationHtml"] == "<p>A <strong>bold</strong> claim.</p>"
+
+
+IMAGE_ID = "62a983b4-ac73-4949-9317-05a75a8ce164"
+
+
+def test_encode_rows_shortens_scryfall_links():
+    encoded = encode_rows(
+        [
+            {
+                "name": "Rabaroo Troop",
+                "scryfall_uri": "https://scryfall.com/card/tla/32/rabaroo-troop?utm_source=api",
+                "image_uri": f"https://cards.scryfall.io/normal/back/6/2/{IMAGE_ID}.jpg?1783904995",
+            }
+        ]
+    )
+    assert encoded == {
+        "fields": ["name", "scryfall_uri", "image_uri"],
+        "rows": [["Rabaroo Troop", "tla/32", f"b{IMAGE_ID}"]],
+    }
+
+
+def test_encode_rows_keeps_unusual_links_and_fills_missing_fields():
+    foreign = "https://scryfall.com/card/psal/C60/es/bosque?utm_source=api"
+    assert encode_rows([{"scryfall_uri": foreign}, {"image_uri": ""}]) == {
+        "fields": ["scryfall_uri", "image_uri"],
+        "rows": [[foreign, None], [None, ""]],
+    }

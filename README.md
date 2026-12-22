@@ -1,13 +1,15 @@
-# MTG Card Data Aggregator
+# MTG Card Data Reports
 
-This project fetches Magic: The Gathering card data from Scryfall, processes it, and generates various HTML reports with interactive tables using AG Grid. The reports are automatically updated daily and published to GitHub Pages.
+Magic trivia and records Scryfall search can't easily answer, updated daily.
+
+Which supercycle took longest to finish? What was the first legendary creature of each type? This project answers questions like these from Scryfall's card data and publishes the results as interactive tables at https://patrickgaskill.github.io/mtg/.
 
 ## Features
 
 - Fetches the latest MTG card data from Scryfall
 - Updates creature and land type lists from the latest MTG rules
 - Generates interactive reports with sortable, filterable tables using AG Grid
-- 23 reports, from card counts and foil types to creature type firsts, functional reprints, and maximal type lines (run `uv run mtg list` for all of them)
+- Reports ranging from card counts and foil types to creature type firsts, functional reprints, and maximal type lines (run `uv run mtg list` for all of them)
 - Automatically updates and publishes reports daily
 
 ## Setup
@@ -53,7 +55,7 @@ Shows information about downloaded data, type files, and available aggregators.
 ```bash
 uv run mtg list
 ```
-Displays all available aggregators in a formatted table.
+Lists every report with its description.
 
 **📥 Download Data**
 ```bash
@@ -164,13 +166,13 @@ The report site is saved to `./data/output/[timestamp]/` by default. It's a stat
 - `<report>.json`: each report's rows
 - `<report>.html`: redirects from the old one-page-per-report URLs
 
-Reports are addressed as `index.html#/<report>`, and type filter toggles are kept in the URL so filtered views can be shared. Tables are sortable and filterable, card names link to Scryfall with image previews, and the layout works on phones.
+Reports are addressed as `index.html#/<report>`, and sorting, column filters, and type toggles are kept in the URL so any view can be shared. Each report can be downloaded as CSV. Tables are sortable and filterable, card names link to Scryfall with image previews, and the layout works on phones.
 
 ### Automated Updates
 
 This repository is set up with GitHub Actions to automatically update the data and regenerate the reports daily. The workflow:
 
-1. Runs at 09:00 UTC daily (4:00 AM or 5:00 AM ET, depending on daylight saving time)
+1. Is scheduled for 09:23 UTC daily; GitHub sometimes starts it hours late. It also runs on every push to `main`
 2. Downloads the latest card data from Scryfall
 3. Updates the creature and land type lists
 4. Generates all reports
@@ -189,7 +191,7 @@ uv run ty check          # type check
 - `tests/test_real_sample.py` checks invariants over `tests/fixtures/scryfall_sample.jsonl.gz`, a few hundred real Scryfall cards. To refresh it and `data/rules/types.json`, run the **Refresh rules and test data** workflow from the Actions tab; it opens a pull request with any changes. Locally, `uv run mtg make-sample` does the same from your latest download.
 - `tests/test_spa.py` drives the site in Chromium. Install it with `uv run playwright install chromium`; the tests fail without it.
 
-To add a report, subclass `Aggregator` (or `FirstCardByKeyAggregator` for "first card per key" reports) in `mtg/aggregators/`, set its `name`, `display_name`, `description`, and `column_defs`, and add the class to `AGGREGATOR_CLASSES` in `mtg/aggregators/registry.py`.
+To add a report, subclass `Aggregator` (or `FirstCardByKeyAggregator` for "first card per key" reports) in `mtg/aggregators/`, set its `name`, `display_name`, `description`, and `column_defs`, and add the class to a section of `REPORT_CATEGORIES` in `mtg/aggregators/registry.py`.
 
 ## Viewing the Reports
 

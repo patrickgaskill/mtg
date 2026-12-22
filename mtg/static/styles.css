@@ -101,6 +101,12 @@ h1 {
 
 .explanation strong { font-weight: 600; }
 
+.report-scope {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
 .error-message {
   padding: 10px;
   color: var(--error-text);
@@ -119,6 +125,11 @@ h1 {
 .card-link:hover {
   color: var(--link-hover);
   text-decoration: underline;
+}
+
+.card-missing {
+  color: var(--text-muted);
+  font-style: italic;
 }
 
 .tippy-box { background-color: #333; }
@@ -166,6 +177,32 @@ h1 {
   color: var(--text-muted);
 }
 
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.button {
+  padding: 6px 12px;
+  font: inherit;
+  color: var(--text);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) { border-color: var(--accent); }
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 /* Larger touch targets on devices without hover (phones/tablets) */
 @media (hover: none) and (pointer: coarse) {
   #myGrid {
@@ -173,7 +210,8 @@ h1 {
     --ag-header-height: 48px;
   }
 
-  .filter-toggles label {
+  .filter-toggles label,
+  .button {
     min-height: 44px;
   }
 
@@ -248,10 +286,23 @@ h1 {
 
 .muted { color: var(--text-muted); }
 
+.report-search {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg-card);
+  color: var(--text);
+}
+
 .reports-list {
   list-style-type: none;
   padding: 0;
+  margin: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 0.75rem;
 }
 
@@ -319,14 +370,8 @@ h1 {
 
 .toolbar .nav-select { margin-bottom: 0; }
 
-/* On the home page the toolbar lines up with the centered report list */
-.is-home .toolbar {
-  max-width: 960px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.is-home .home-link { display: none; }
+/* The home page lists every report itself */
+.is-home .toolbar { display: none; }
 
 [hidden] { display: none !important; }
 

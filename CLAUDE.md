@@ -4,6 +4,9 @@ This document provides context for AI assistants working on the MTG Card Aggrega
 
 ## Project Overview
 
+**Mission:** Magic trivia and records Scryfall search can't easily answer, updated daily.
+Favor firsts, records, and oddities over raw tables.
+
 A Python-based Magic: The Gathering card data aggregation and reporting tool that:
 - Fetches bulk card data from Scryfall's API
 - Processes and aggregates data in various ways
@@ -32,7 +35,7 @@ mtg/
 │   ├── static/              # The SPA: index.html, app.js, styles.css (no build step)
 │   └── aggregators/
 │       ├── base.py          # Aggregator, FirstCardByKeyAggregator, AggregatorContext
-│       ├── registry.py      # AGGREGATOR_CLASSES: every report, in site order
+│       ├── registry.py      # REPORT_CATEGORIES: every report by home page section, in site order
 │       ├── count_aggregators.py
 │       ├── creature_type_aggregators.py
 │       ├── first_card_aggregators.py
@@ -87,6 +90,7 @@ class MyAggregator(Aggregator):
     description = "One line for the report list"
     explanation = "Optional **Markdown** shown above the grid"
     traditional_only = True  # runner skips non-traditional cards
+    scope = "Which cards count"  # optional; the default follows traditional_only
     column_defs = [...]  # AG Grid columns
     type_filters = [...]  # optional checkbox toggles
 
@@ -94,7 +98,8 @@ class MyAggregator(Aggregator):
     def get_sorted_data(self) -> list[dict]: ...
 ```
 
-- Register new reports in `AGGREGATOR_CLASSES` (`aggregators/registry.py`); order there is site order.
+- Register new reports under a section of `REPORT_CATEGORIES` (`aggregators/registry.py`); order there is
+  site order, and `AGGREGATOR_CLASSES` is derived from it.
 - Constructors take one optional `AggregatorContext` (type lists, supercycles file, `today`).
 - "First (or latest) card per key" reports subclass `FirstCardByKeyAggregator` and implement
   `keys(card)` (yield `(key, face)`) and `key_fields(key)`; `counts`, `extra_fields`,
@@ -105,7 +110,8 @@ class MyAggregator(Aggregator):
 ### Site
 
 `site.write_site` writes `manifest.json` (report metadata, column defs, explanations rendered
-to HTML), one `<name>.json` per report, the static app from `mtg/static/`, and `<name>.html`
+to HTML, set names), one `<name>.json` per report (packed by `encode_rows`, unpacked by `decodeRows` in
+`app.js`; change them together), the static app from `mtg/static/`, and `<name>.html`
 redirect stubs for old links. The app routes with the URL fragment (`#/<name>?field:keyword=0`)
 so GitHub Pages serves every view from `index.html`. AG Grid, Popper, and Tippy load from CDNs
 at pinned versions.

@@ -5,7 +5,8 @@ on:
     branches:
       - main
   schedule:
-    - cron: "0 9 * * *" # This will run at 09:00 UTC every day
+    # Daily. Off the hour, when GitHub delays scheduled runs less; it can still be late.
+    - cron: "23 9 * * *"
   workflow_dispatch:
 
 # Limit to one concurrent deployment

@@ -14,7 +14,7 @@ class FirstCardByPowerToughnessAggregator(FirstCardByKeyAggregator):
 
     name = "first_card_by_power_toughness"
     display_name = "First Cards by Power and Toughness"
-    description = "First card for each unique power/toughness combination"
+    description = "What was the first card with each power and toughness?"
     traditional_only = True
     column_defs = [
         {"field": "power", "headerName": "Power", "width": 90, "sortAs": "number"},
@@ -41,7 +41,14 @@ class FirstCardByGeneralizedManaCostAggregator(FirstCardByKeyAggregator):
 
     name = "first_card_by_generalized_mana_cost"
     display_name = "First Cards by Generalized Mana Cost"
-    description = "First card for each generalized mana cost"
+    description = (
+        "What was the first card with each mana cost pattern, ignoring which colors it uses?"
+    )
+    explanation = (
+        "Colors are replaced by placeholders in the order they appear, so {W}{W} and {R}{R}"
+        " are both {M}{M}, and {W}{U} is {M}{N}. Costs with all five colors are kept as"
+        " printed. Count is the number of printings with that pattern."
+    )
     column_defs = [
         {"field": "generalizedManaCost", "headerName": "Generalized Mana Cost", "width": 200},
         *card_columns("Name"),

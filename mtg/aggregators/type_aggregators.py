@@ -22,7 +22,7 @@ class MaximalPrintedTypesAggregator(Aggregator):
 
     name = "maximal_printed_types"
     display_name = "Maximal Printed Types"
-    description = "Cards with maximal printed types"
+    description = "Which cards have type lines no other card can top?"
     explanation = (
         "Cards whose printed types form a maximum set: no other card's printed types"
         " are a strict superset. Changelings count as having all creature types,"
@@ -150,7 +150,7 @@ class MaximalTypesWithEffectsAggregator(MaximalPrintedTypesAggregator):
 
     name = "maximal_types_with_effects"
     display_name = "Maximal Types with Global Effects"
-    description = "Cards with maximal types, considering global effects"
+    description = "Which cards end up with the most types once other cards' effects apply?"
     explanation = (
         "Cards that reach the maximum number of types when global effects from other cards"
         " in play are applied (e.g., In Bolas's Clutches grants Legendary, Maskwood Nexus"

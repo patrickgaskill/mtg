@@ -8,6 +8,10 @@
         "name": "Lightning Bolt",
         "scryfall_uri": "https://scryfall.com/card/lea/161/lightning-bolt",
         "image_uri": "https://img.test/lea/161.jpg"
+      },
+      {
+        "name": "Nonexistent Card",
+        "missing": true
       }
     ],
     "startDate": "1993-08-05",

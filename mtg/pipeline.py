@@ -38,11 +38,13 @@ def process_cards(
     aggregators: list[Aggregator],
     type_lists: TypeLists,
     max_errors: int = 100,
+    set_names: dict[str, str] | None = None,
 ) -> int:
     """Build a Card from each Scryfall object and pass it to every aggregator.
 
     Aggregators with `traditional_only` only see traditional cards. Errors are
     logged and counted; processing stops with TooManyErrors after `max_errors`.
+    Fills `set_names`, if given, with each set's name by code.
     Returns the number of cards read.
     """
     all_cards = [agg for agg in aggregators if not agg.traditional_only]
@@ -67,6 +69,8 @@ def process_cards(
         except Exception as e:
             record_error("Error reading card {}: {}", raw.get("name", "Unknown"), e)
             continue
+        if set_names is not None and card.set and card.set_name:
+            set_names[card.set] = card.set_name
         targets = all_cards + traditional_only if card.is_traditional else all_cards
         for aggregator in targets:
             try:

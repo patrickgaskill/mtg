@@ -86,6 +86,7 @@ class Card:
 
     name: str
     set: str
+    set_name: str
     set_type: str
     layout: str
     border_color: str
@@ -166,6 +167,7 @@ class Card:
         return cls(
             name=name,
             set=data.get("set") or "",
+            set_name=data.get("set_name") or "",
             set_type=data.get("set_type") or "",
             layout=data.get("layout") or "",
             border_color=data.get("border_color") or "",

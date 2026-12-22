@@ -44,11 +44,14 @@ class SupercycleTimeAggregator(Aggregator):
     """Track completion times for card supercycles."""
 
     name = "supercycle_completion_time"
+    scope = "A hand-kept list of supercycles. Each card's earliest printing in any set counts."
     display_name = "Supercycle Completion Times"
-    description = "Time to complete supercycles"
+    description = "How long did each supercycle take to finish?"
     explanation = (
-        "Learn more about supercycles on the"
-        ' <a href="https://mtg.fandom.com/wiki/Mega_mega_cycle"'
+        "A supercycle is a cycle of related cards spread over several sets. Time runs from"
+        " the first card's release to the last one's, or to today if cards are still"
+        " missing. Learn more on the"
+        ' <a href="https://mtg.wiki/page/Mega_cycle"'
         ' target="_blank" rel="noopener noreferrer">MTG Wiki</a>.'
     )
     column_defs = [
@@ -138,15 +141,10 @@ class SupercycleTimeAggregator(Aggregator):
                 if card_name in self.card_data:
                     card_objects.append(self.card_data[card_name])
                 else:
+                    card_objects.append({"name": card_name, "missing": True})
                     self.warnings.append(
                         f"Supercycle '{name}' references card '{card_name}' with no processed data"
                     )
-
-            if not card_objects:
-                self.warnings.append(
-                    f"Error: Supercycle '{name}' has no valid card data; skipping from results"
-                )
-                continue
 
             result.append(
                 {

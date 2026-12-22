@@ -72,3 +72,12 @@ def test_known_subtypes_are_never_reported_unknown(raw_cards, type_lists):
     known = type_lists.non_creature_land_subtypes | type_lists.creature | type_lists.land
     flagged = [w for w in aggregator.warnings if any(f"'{t}'" in w for t in known)]
     assert flagged == []
+
+
+def test_every_report_says_what_it_answers_and_counts():
+    for aggregator in create_aggregators():
+        assert aggregator.description.endswith("?"), aggregator.name
+        assert aggregator.scope_text, aggregator.name
+        if aggregator.scope:
+            continue
+        assert aggregator.scope_text.startswith("Traditional") == aggregator.traditional_only

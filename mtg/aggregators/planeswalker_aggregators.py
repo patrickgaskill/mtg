@@ -23,7 +23,7 @@ class PlaneswalkerTypeCountAggregator(FirstCardByKeyAggregator):
 
     name = "planeswalker_type_count"
     display_name = "Planeswalkers by Subtype"
-    description = "Count of mechanically different planeswalker cards per planeswalker subtype"
+    description = "Which planeswalkers have the most different cards?"
     explanation = (
         "Counts the mechanically different planeswalker cards for each planeswalker subtype"
         " (Jace, Chandra, ...), by card name: Jace Beleren counts once no matter how often"

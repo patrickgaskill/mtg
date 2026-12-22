@@ -23,7 +23,7 @@ from mtg.site import write_site
 
 app = typer.Typer(
     name="mtg",
-    help="MTG Card Data Aggregator - Generate interactive reports from Scryfall data",
+    help="MTG Card Data Reports - Generate interactive reports from Scryfall data",
     no_args_is_help=True,
 )
 
@@ -46,7 +46,7 @@ def main(
         Path, typer.Option("--data-dir", help="Folder for downloaded and generated data")
     ] = Path("data"),
 ):
-    """MTG Card Aggregator - Process Scryfall data and generate interactive reports"""
+    """MTG Card Data Reports - Process Scryfall data and generate interactive reports"""
     _State.paths = Paths(data_dir)
     level = "WARNING" if quiet else "DEBUG" if verbose else "INFO"
     logger.remove()
@@ -192,7 +192,11 @@ def generate(
     paths = get_paths()
     type_lists = load_type_lists(paths.types_file)
     context = AggregatorContext(type_lists=type_lists, supercycles_file=paths.supercycles_file)
-    aggregators = create_aggregators(context, only=only, exclude=exclude)
+    try:
+        aggregators = create_aggregators(context, only=only, exclude=exclude)
+    except ValueError as e:
+        logger.error("{} Run `mtg list` to see every report.", e)
+        raise typer.Exit(1) from None
     if not aggregators:
         logger.warning(
             "No aggregators selected. Available: {}", [cls.name for cls in AGGREGATOR_CLASSES]
@@ -208,8 +212,9 @@ def generate(
         return
 
     logger.info("Processing cards through {} aggregators...", len(aggregators))
+    set_names: dict[str, str] = {}
     try:
-        process_cards(scryfall.iter_cards(input_file), aggregators, type_lists)
+        process_cards(scryfall.iter_cards(input_file), aggregators, type_lists, set_names=set_names)
     except TooManyErrors as e:
         logger.critical("{}", e)
         raise typer.Exit(1) from None
@@ -220,6 +225,7 @@ def generate(
         reports,
         generated_at=datetime.now(UTC),
         data_date=scryfall.data_date(input_file),
+        set_names=set_names,
     )
 
     for report in reports:

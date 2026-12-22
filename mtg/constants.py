@@ -48,26 +48,31 @@ NON_TRADITIONAL_PROMO_TYPES = {"playtest"}
 # Promo types ending in this name a foil treatment, e.g. "surgefoil". Matching the
 # suffix picks up new treatments without a code change.
 FOIL_PROMO_SUFFIX = "foil"
-# Foil treatments whose promo type doesn't end in FOIL_PROMO_SUFFIX.
+# Foil treatments whose promo type doesn't end in FOIL_PROMO_SUFFIX, with display names.
 IRREGULAR_FOIL_PROMO_TYPES = {
-    "doublerainbow",
-    "embossed",
-    "gilded",
-    "invisibleink",
-    "neonink",
-    "oilslick",
-    "stepandcompleat",
-    "textured",
+    "doublerainbow": "Double Rainbow",
+    "embossed": "Embossed",
+    "gilded": "Gilded",
+    "invisibleink": "Invisible Ink",
+    "neonink": "Neon Ink",
+    "oilslick": "Oil Slick",
+    "stepandcompleat": "Step-and-Compleat",
+    "textured": "Textured",
+}
+# Suffixed foil treatments of several words, which can't be split automatically.
+MULTIWORD_FOIL_PROMO_TYPES = {
+    "chocobotrackfoil": "Chocobo Track Foil",
+    "firstplacefoil": "First Place Foil",
 }
 
 MODERN_FOIL_CUTOFF_DATE = date(2003, 7, 28)  # Release date of 8th Edition
 
 SPECIAL_FOIL_SETS = {
-    "mps": "inventions",  # Kaladesh Inventions
-    "mp2": "invocations",  # Amonkhet Invocations
-    "exp": "expedition",  # Zendikar Expeditions
-    "psus": "sunburst",  # Junior Super Series promos
-    "dbl": "silverscreen",  # Innistrad Double Feature
+    "mps": "Kaladesh Inventions",
+    "mp2": "Amonkhet Invocations",
+    "exp": "Zendikar Expeditions",
+    "psus": "Sunburst",  # Junior Super Series promos
+    "dbl": "Silver Screen",  # Innistrad Double Feature
 }
 
 # Built-in subtype lists for non-creature, non-land card types (CR 205.3g, 205.3h,

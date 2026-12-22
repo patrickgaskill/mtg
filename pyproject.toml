@@ -1,6 +1,7 @@
 [project]
 name = "mtg-card-aggregator"
 version = "0.0.1"
+description = "Magic trivia and records Scryfall search can't easily answer, updated daily."
 requires-python = ">= 3.12"
 dependencies = [
     "typer",
