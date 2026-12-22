@@ -319,6 +319,25 @@ function doesExternalFilterPass(node) {
   return true;
 }
 
+// Text such as "10", "-1", or "1+*" by its leading number; "*" and the like go last.
+function compareAsNumbers(a, b) {
+  const [x, y] = [a, b].map((value) => {
+    const number = Number.parseFloat(value);
+    return Number.isNaN(number) ? Infinity : number;
+  });
+  return x === y ? String(a).localeCompare(String(b)) : x - y;
+}
+
+// Turn the manifest's sorting options (see Aggregator.column_defs) into comparators.
+function toGridColumn({ sortAs, sortField, ...colDef }) {
+  if (sortField) {
+    colDef.comparator = (_a, _b, nodeA, nodeB) => nodeA.data[sortField] - nodeB.data[sortField];
+  } else if (sortAs === 'number') {
+    colDef.comparator = compareAsNumbers;
+  }
+  return colDef;
+}
+
 function showReport(report, params) {
   document.body.classList.remove('is-home');
   el('home-view').hidden = true;
@@ -346,7 +365,7 @@ function showReport(report, params) {
 
   const gridOptions = {
     theme: 'legacy',
-    columnDefs: report.columnDefs,
+    columnDefs: report.columnDefs.map(toGridColumn),
     rowData: null,
     loading: true,
     suppressCellFocus: isTouchDevice,

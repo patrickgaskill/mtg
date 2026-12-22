@@ -17,8 +17,8 @@ class FirstCardByPowerToughnessAggregator(FirstCardByKeyAggregator):
     description = "First card for each unique power/toughness combination"
     traditional_only = True
     column_defs = [
-        {"field": "power", "headerName": "Power", "width": 90},
-        {"field": "toughness", "headerName": "Toughness", "width": 110},
+        {"field": "power", "headerName": "Power", "width": 90, "sortAs": "number"},
+        {"field": "toughness", "headerName": "Toughness", "width": 110, "sortAs": "number"},
         *card_columns("Name"),
     ]
 

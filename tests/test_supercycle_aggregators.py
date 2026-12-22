@@ -23,8 +23,8 @@ def test_delver_evolution_matches_double_faced_cards():
     )
     (row,) = aggregator.get_sorted_data()
     assert row["supercycle"] == "Delver Evolution"
-    assert row["startDate"] == "September 30, 2011"
-    assert row["endDate"] == "July 22, 2016"
+    assert row["startDate"] == "2011-09-30"
+    assert row["endDate"] == "2016-07-22"
 
 
 def test_warns_when_no_card_matches(tmp_path):

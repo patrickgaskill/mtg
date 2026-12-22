@@ -217,3 +217,38 @@ def test_no_horizontal_scroll_on_phones(page, site_url):
         "document.documentElement.scrollWidth - document.documentElement.clientWidth"
     )
     assert overflow <= 0
+
+
+def sorted_column(page, field):
+    """Sort by a column (ascending) and return its values from top to bottom."""
+    page.click(f'.ag-header-cell[col-id="{field}"] .ag-header-cell-label')
+    page.wait_for_selector(f'.ag-header-cell[col-id="{field}"][aria-sort="ascending"]')
+    return page.evaluate(
+        """field => [...document.querySelectorAll('.ag-center-cols-container .ag-row')]
+            .sort((a, b) => a.getAttribute('row-index') - b.getAttribute('row-index'))
+            .map(row => row.querySelector(`[col-id="${field}"]`).textContent)""",
+        field,
+    )
+
+
+def test_power_sorts_as_a_number(page, site_url):
+    data = [{"power": p, "toughness": "1", "name": p} for p in ("10", "*", "2", "-1", "1+*", "1")]
+    page.route("**/first_card_by_power_toughness.json", lambda route: route.fulfill(json=data))
+    page.goto(site_url + "#/first_card_by_power_toughness")
+    page.wait_for_selector(".ag-row")
+
+    assert sorted_column(page, "power") == ["-1", "1", "1+*", "2", "10", "*"]
+
+
+def test_supercycle_time_and_dates_sort_chronologically(page, site_url):
+    data = [
+        {"supercycle": "B", "time": "10 years", "days": 3652, "startDate": "2003-04-01"},
+        {"supercycle": "A", "time": "9 months", "days": 270, "startDate": "1993-08-05"},
+        {"supercycle": "C", "time": "2 years", "days": 730, "startDate": "2011-02-04"},
+    ]
+    page.route("**/supercycle_completion_time.json", lambda route: route.fulfill(json=data))
+    page.goto(site_url + "#/supercycle_completion_time")
+    page.wait_for_selector(".ag-row")
+
+    assert sorted_column(page, "time") == ["9 months", "2 years", "10 years"]
+    assert sorted_column(page, "startDate") == ["1993-08-05", "2003-04-01", "2011-02-04"]

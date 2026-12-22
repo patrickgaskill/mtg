@@ -10,7 +10,7 @@
         "image_uri": "https://img.test/lea/161.jpg"
       }
     ],
-    "startDate": "August 05, 1993",
+    "startDate": "1993-08-05",
     "endDate": "Ongoing"
   },
   {
@@ -35,8 +35,8 @@
       }
     ],
     "time": "13 years, 8 months, 29 days",
-    "startDate": "August 05, 1993",
-    "endDate": "May 04, 2007",
+    "startDate": "1993-08-05",
+    "endDate": "2007-05-04",
     "days": 5020
   }
 ]

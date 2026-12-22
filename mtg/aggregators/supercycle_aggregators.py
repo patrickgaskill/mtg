@@ -65,9 +65,10 @@ class SupercycleTimeAggregator(Aggregator):
             "cellRenderer": "cardLinkRenderer",
             "cardLinkData": "cardObjects",
         },
-        {"field": "time", "headerName": "Time", "width": 150},
+        {"field": "time", "headerName": "Time", "width": 150, "sortField": "days"},
         {"field": "startDate", "headerName": "Start Date", "width": 120},
-        {"field": "endDate", "headerName": "End Date", "width": 120},
+        # Text, not a date: unfinished supercycles say "Ongoing", which sorts after dates.
+        {"field": "endDate", "headerName": "End Date", "width": 120, "cellDataType": "text"},
     ]
 
     def __init__(self, context=None):
@@ -153,10 +154,8 @@ class SupercycleTimeAggregator(Aggregator):
                     "cards": ", ".join(cycle["cards"]),
                     "cardObjects": card_objects,
                     "time": formatted_time,
-                    "startDate": earliest_date.strftime("%B %d, %Y"),
-                    "endDate": latest_date.strftime("%B %d, %Y")
-                    if cycle["finished"]
-                    else "Ongoing",
+                    "startDate": earliest_date.isoformat(),
+                    "endDate": latest_date.isoformat() if cycle["finished"] else "Ongoing",
                     "days": total_days,  # Store for sorting
                 }
             )
