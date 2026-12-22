@@ -101,6 +101,12 @@ h1 {
 
 .explanation strong { font-weight: 600; }
 
+.report-scope {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
 .error-message {
   padding: 10px;
   color: var(--error-text);

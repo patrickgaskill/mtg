@@ -4,6 +4,9 @@ This document provides context for AI assistants working on the MTG Card Aggrega
 
 ## Project Overview
 
+**Mission:** Magic trivia and records Scryfall search can't easily answer, updated daily.
+Favor firsts, records, and oddities over raw tables.
+
 A Python-based Magic: The Gathering card data aggregation and reporting tool that:
 - Fetches bulk card data from Scryfall's API
 - Processes and aggregates data in various ways
@@ -87,6 +90,7 @@ class MyAggregator(Aggregator):
     description = "One line for the report list"
     explanation = "Optional **Markdown** shown above the grid"
     traditional_only = True  # runner skips non-traditional cards
+    scope = "Which cards count"  # optional; the default follows traditional_only
     column_defs = [...]  # AG Grid columns
     type_filters = [...]  # optional checkbox toggles
 

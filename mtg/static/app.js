@@ -370,6 +370,8 @@ function showReport(report, params) {
   explanation.innerHTML = report.explanationHtml;
   explanation.hidden = !report.explanationHtml;
 
+  el('report-scope').textContent = `Cards counted: ${report.scope}`;
+
   renderTypeFilters(report, params);
 
   const gridOptions = {

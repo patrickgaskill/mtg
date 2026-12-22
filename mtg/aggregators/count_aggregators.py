@@ -60,15 +60,19 @@ class CountAggregator(Aggregator):
 
 class CardsByNameAggregator(CountAggregator):
     name = "count_cards_by_name"
-    display_name = "Cards by Name"
-    description = "Count of unique cards by name"
+    display_name = "Printings by Name"
+    description = "Which cards have been printed most often?"
+    explanation = (
+        "Counts every printing of each card name. Each version within a set, such as a"
+        " borderless one, counts as its own printing."
+    )
     key_fields = ("name",)
 
 
 class FinishesByNameAggregator(CountAggregator):
     name = "count_finishes_by_name"
     display_name = "Card Finishes by Name"
-    description = "Count of card finishes by name"
+    description = "Which cards come in the most finishes, across all printings?"
     explanation = (
         "Counts the total number of finish variations (nonfoil, foil, etched) across all"
         " printings of each card name. A card printed in three sets with both foil and"
@@ -80,15 +84,19 @@ class FinishesByNameAggregator(CountAggregator):
 
 class CardsBySetAndNameAggregator(CountAggregator):
     name = "count_cards_by_set_name"
-    display_name = "Cards by Set and Name"
-    description = "Count of cards by set and name"
+    display_name = "Printings by Set and Name"
+    description = "Which cards have the most versions within one set?"
+    explanation = (
+        "Counts how many times each card name appears in a set, with different art, frames,"
+        " or treatments."
+    )
     key_fields = ("set", "name")
 
 
 class FinishesBySetAndNameAggregator(CountAggregator):
     name = "count_finishes_by_set_name"
     display_name = "Card Finishes by Set and Name"
-    description = "Count of card finishes by set and name"
+    description = "Which cards come in the most finishes within one set?"
     explanation = (
         "Counts how many finish variations (nonfoil, foil, etched) exist for each card"
         " within each specific set."
@@ -101,8 +109,9 @@ class MaxCollectorNumberBySetAggregator(Aggregator):
     """Find the maximum collector number for each set."""
 
     name = "max_collector_number_by_set"
+    scope = "Every set on Scryfall, including digital-only and Un-sets, except those noted above."
     display_name = "Maximum Collector Number by Set"
-    description = "Maximum collector number by set"
+    description = "How high do each set's collector numbers go?"
     explanation = (
         "The highest numeric collector number printed in each set. Sets where Scryfall"
         " invents collector numbers for cards that don't have real ones (e.g. Magic"

@@ -152,6 +152,7 @@ def test_report_page(page, site_url):
     assert page.title() == "Cards with the Most Functional Reprints"
     assert "<strong>functional reprint</strong>" in page.inner_html("#report-explanation")
     assert page.input_value("#nav-select") == "most_functional_reprints"
+    assert "Traditional cards only" in page.text_content("#report-scope")
     link = page.locator(".ag-row a.card-link").first
     assert link.get_attribute("href").startswith("https://scryfall.com/card/")
 
@@ -160,9 +161,9 @@ def test_switching_reports_replaces_the_grid(page, site_url):
     page.goto(site_url + "#/most_functional_reprints")
     page.wait_for_selector(".ag-row")
 
-    page.select_option("#nav-select", "count_cards_by_name")
+    page.select_option("#nav-select", "foil_types_by_name")
     page.wait_for_function(
-        "document.querySelector('#report-title').textContent === 'Cards by Name'"
+        "document.querySelector('#report-title').textContent === 'Foil Types by Card Name'"
     )
     page.wait_for_selector(".ag-row")
 

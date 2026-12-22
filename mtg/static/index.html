@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Magic trivia and records Scryfall search can't easily answer, updated daily.">
     <title>MTG Card Data Reports</title>
     <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@33.2.1/dist/ag-grid-community.min.js"></script>
     <link
@@ -32,7 +33,7 @@
 
       <section id="home-view" class="home" hidden>
         <h1>MTG Card Data Reports</h1>
-        <p class="muted">Aggregated data reports generated from the Scryfall card database.</p>
+        <p class="muted">Magic trivia and records Scryfall search can't easily answer, updated daily.</p>
         <h2>Reports</h2>
         <ul id="report-list" class="reports-list"></ul>
         <div class="generation-info">
@@ -43,6 +44,7 @@
       <section id="report-view" hidden>
         <h1 id="report-title"></h1>
         <div id="report-explanation" class="explanation" hidden></div>
+        <p id="report-scope" class="report-scope"></p>
         <div id="report-filters" class="filter-toggles" hidden></div>
         <div id="myGrid" class="ag-theme-quartz-auto-dark"></div>
       </section>

@@ -44,10 +44,13 @@ class SupercycleTimeAggregator(Aggregator):
     """Track completion times for card supercycles."""
 
     name = "supercycle_completion_time"
+    scope = "A hand-kept list of supercycles. Each card's earliest printing in any set counts."
     display_name = "Supercycle Completion Times"
-    description = "Time to complete supercycles"
+    description = "How long did each supercycle take to finish?"
     explanation = (
-        "Learn more about supercycles on the"
+        "A supercycle is a cycle of related cards spread over several sets. Time runs from"
+        " the first card's release to the last one's, or to today if cards are still"
+        " missing. Learn more on the"
         ' <a href="https://mtg.wiki/page/Mega_cycle"'
         ' target="_blank" rel="noopener noreferrer">MTG Wiki</a>.'
     )

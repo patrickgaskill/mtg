@@ -21,6 +21,15 @@ class AggregatorContext:
     today: Callable[[], date] = date.today
 
 
+TRADITIONAL_SCOPE = (
+    "Traditional cards only: no tokens, digital-only, Un-set, silver- or gold-bordered,"
+    " memorabilia, or playtest cards."
+)
+FULL_SCOPE = (
+    "Every card on Scryfall, including tokens, digital-only, Un-set, and memorabilia cards."
+)
+
+
 class Aggregator(ABC):
     """Base class for all aggregators.
 
@@ -35,6 +44,8 @@ class Aggregator(ABC):
     explanation: str = ""
     # When True, the runner only passes traditional cards (see Card.is_traditional).
     traditional_only: bool = False
+    # Which cards count, shown with the report. Empty uses the default for `traditional_only`.
+    scope: str = ""
     # AG Grid column definitions for the report, plus two sorting options app.js handles:
     # "sortAs": "number" sorts text such as "10" or "1+*" by its leading number, and
     # "sortField" sorts by another (numeric) row field.
@@ -45,6 +56,10 @@ class Aggregator(ABC):
     def __init__(self, context: AggregatorContext | None = None):
         self.context = context or AggregatorContext()
         self.warnings: list[str] = []
+
+    @property
+    def scope_text(self) -> str:
+        return self.scope or (TRADITIONAL_SCOPE if self.traditional_only else FULL_SCOPE)
 
     @abstractmethod
     def process_card(self, card: Card) -> None:

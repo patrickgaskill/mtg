@@ -45,6 +45,7 @@ def report_manifest_entry(report: Report) -> dict[str, Any]:
         "explanationHtml": markdown.markdown(agg.explanation, extensions=["fenced_code", "tables"])
         if agg.explanation
         else "",
+        "scope": agg.scope_text,
         "columnDefs": agg.column_defs,
         "typeFilters": agg.type_filters,
         "dataFile": f"{agg.name}.json",

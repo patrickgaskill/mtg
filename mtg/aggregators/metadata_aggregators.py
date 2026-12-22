@@ -18,8 +18,8 @@ class CountCardIllustrationsBySetAggregator(Aggregator):
     """Count unique illustrations for each card in each set."""
 
     name = "count_card_illustrations_by_set"
-    display_name = "Card Illustrations Count by Set"
-    description = "Count of unique card illustrations by set"
+    display_name = "Illustrations by Set and Name"
+    description = "Which cards have the most different illustrations within one set?"
     column_defs = [
         {"field": "set", "headerName": "Set", "width": 80},
         {
@@ -72,7 +72,7 @@ class MostPrintingsSameArtAggregator(Aggregator):
 
     name = "most_printings_same_art"
     display_name = "Most Printings with Same Art"
-    description = "Cards with the most printings using the same illustration"
+    description = "Which cards have been reprinted most without ever getting new art?"
     explanation = (
         "Cards with the most printings that all share the exact same illustration."
         " Cards with any alternate art across printings are excluded."
@@ -131,7 +131,7 @@ class MostUniqueIllustrationsAggregator(Aggregator):
 
     name = "most_unique_illustrations"
     display_name = "Most Unique Illustrations"
-    description = "Cards with the most unique illustrations across printings"
+    description = "Which cards have the most different illustrations?"
     explanation = (
         "Cards with the most unique illustrations across all their printings, ranked by"
         " distinct illustration count."
@@ -187,7 +187,7 @@ class PromoTypesAggregator(Aggregator):
 
     name = "promo_types_by_name"
     display_name = "Promo Types by Card Name"
-    description = "Promo types by card name"
+    description = "Which cards have appeared as the most kinds of promos?"
     column_defs = [
         {
             "field": "name",
@@ -237,7 +237,7 @@ class FoilTypesAggregator(Aggregator):
 
     name = "foil_types_by_name"
     display_name = "Foil Types by Card Name"
-    description = "Foil types by card name"
+    description = "Which cards come in the most kinds of foil?"
     column_defs = [
         {
             "field": "name",

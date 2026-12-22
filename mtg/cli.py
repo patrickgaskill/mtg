@@ -23,7 +23,7 @@ from mtg.site import write_site
 
 app = typer.Typer(
     name="mtg",
-    help="MTG Card Data Aggregator - Generate interactive reports from Scryfall data",
+    help="MTG Card Data Reports - Generate interactive reports from Scryfall data",
     no_args_is_help=True,
 )
 
@@ -46,7 +46,7 @@ def main(
         Path, typer.Option("--data-dir", help="Folder for downloaded and generated data")
     ] = Path("data"),
 ):
-    """MTG Card Aggregator - Process Scryfall data and generate interactive reports"""
+    """MTG Card Data Reports - Process Scryfall data and generate interactive reports"""
     _State.paths = Paths(data_dir)
     level = "WARNING" if quiet else "DEBUG" if verbose else "INFO"
     logger.remove()

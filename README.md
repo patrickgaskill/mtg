@@ -1,6 +1,8 @@
-# MTG Card Data Aggregator
+# MTG Card Data Reports
 
-This project fetches Magic: The Gathering card data from Scryfall, processes it, and generates various HTML reports with interactive tables using AG Grid. The reports are automatically updated daily and published to GitHub Pages.
+Magic trivia and records Scryfall search can't easily answer, updated daily.
+
+Which supercycle took longest to finish? What was the first legendary creature of each type? This project answers questions like these from Scryfall's card data and publishes the results as interactive tables at https://patrickgaskill.github.io/mtg/.
 
 ## Features
 

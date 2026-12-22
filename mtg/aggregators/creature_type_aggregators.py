@@ -44,7 +44,7 @@ class CreatureTypeCountAggregator(CreatureTypeAggregator):
 
     name = "creature_type_count"
     display_name = "Creature Type Census"
-    description = "Count of cards for each creature subtype"
+    description = "Which creature types are the rarest?"
     explanation = (
         "Counts how many distinct cards exist for each creature subtype, sorted ascending"
         " to highlight the rarest types. Reprints of a card count once. Excludes"
@@ -69,7 +69,7 @@ class FirstCardByCreatureTypeAggregator(CreatureTypeAggregator):
 
     name = "first_card_by_creature_type"
     display_name = "First Card by Creature Type"
-    description = "First card printed for each creature subtype"
+    description = "What was the first card of each creature type?"
     explanation = (
         "The earliest printed card for each creature subtype, showing when each type was"
         ' introduced. Excludes Changelings and other "all creature types" cards.'
@@ -82,7 +82,7 @@ class CreatureTypeCombinationCountAggregator(CreatureTypeAggregator):
 
     name = "creature_type_combinations"
     display_name = "Creature Type Combinations"
-    description = "Unique creature subtype combinations and their first cards"
+    description = "Which creature type combinations exist, and which card had each one first?"
     explanation = (
         "Every unique combination of creature subtypes (e.g., Human Wizard, Elf Warrior),"
         " with the first card printed for each combination and how many"
@@ -111,7 +111,7 @@ class FirstCreatureTypeByColorAggregator(CreatureTypeAggregator):
 
     name = "first_creature_type_by_color"
     display_name = "First Creature Type by Color"
-    description = "First card for each creature type in each color"
+    description = "What was the first card of each creature type in each color?"
     explanation = (
         "The first card printed for each combination of creature type and color (e.g.,"
         " the first red Whale, the first green Giraffe), tracking when each type first"
@@ -150,7 +150,7 @@ class FirstLegendaryByCreatureTypeAggregator(CreatureTypeAggregator):
 
     name = "first_legendary_by_creature_type"
     display_name = "First Legendary by Creature Type"
-    description = "First legendary creature for each creature subtype"
+    description = "What was the first legendary creature of each type?"
     explanation = (
         "The first legendary creature printed for each creature subtype. Many types"
         " existed for years before getting their first legendary representative."
@@ -167,8 +167,9 @@ class TokenOnlyCreatureTypesAggregator(FirstCardByKeyAggregator):
     """Find creature types that have only been printed on tokens, never on real cards."""
 
     name = "token_only_creature_types"
+    scope = "Printed tokens, checked against traditional cards."
     display_name = "Token-Only Creature Types"
-    description = "Creature types that only printed token cards have"
+    description = "Which creature types have only ever appeared on tokens?"
     explanation = (
         "Creature types from the comprehensive rules that are in the type line of at least "
         "one printed token card but no regular card (e.g., Pentavite, Germ, Servo). Pentavus "
@@ -219,7 +220,7 @@ class RulesOnlyCreatureTypesAggregator(Aggregator):
 
     name = "rules_only_creature_types"
     display_name = "Rules-Only Creature Types"
-    description = "Creature types in the rules that no printed card has"
+    description = "Which creature types are in the rules but on no card?"
     explanation = (
         "Creature types listed in the comprehensive rules that no card on Scryfall has in"
         " its type line, counting printed token cards, Un-set, and memorabilia cards"
