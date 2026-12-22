@@ -18,6 +18,7 @@ import pytest
 from mtg import cli
 from mtg.aggregators import AGGREGATOR_CLASSES
 from mtg.config import Paths
+from mtg.site import write_site
 
 FIXTURES = Path(__file__).parent / "fixtures"
 GOLDEN = Path(__file__).parent / "golden"
@@ -42,16 +43,19 @@ def reports(tmp_path_factory):
     shutil.copy(FIXTURES / "supercycles.yaml", paths.supercycles_file)
     output = paths.output / "site"
 
+    rows = {}
+
+    def capture_rows(output_folder, reports, **kwargs):
+        # Rows as built, before site.py packs them; the JSON round trip matches the golden files.
+        rows.update({r.aggregator.name: json.loads(json.dumps(r.rows)) for r in reports})
+        write_site(output_folder, reports, **kwargs)
+
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(cli._State, "paths", paths)
+        mp.setattr(cli, "write_site", capture_rows)
         cli.generate(FIXTURES / "sample_cards.jsonl", output)
 
-    return {
-        cls.name: _normalize(
-            cls.name, json.loads((output / f"{cls.name}.json").read_text(encoding="utf-8"))
-        )
-        for cls in AGGREGATOR_CLASSES
-    }
+    return {cls.name: _normalize(cls.name, rows[cls.name]) for cls in AGGREGATOR_CLASSES}
 
 
 def test_report_set_is_unchanged(reports):

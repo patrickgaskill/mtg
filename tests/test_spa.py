@@ -22,6 +22,7 @@ from playwright.sync_api import sync_playwright
 from mtg import cli
 from mtg.aggregators import AGGREGATOR_CLASSES, REPORT_CATEGORIES
 from mtg.config import Paths
+from mtg.site import encode_rows
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -289,7 +290,9 @@ def sorted_column(page, field):
 
 def test_power_sorts_as_a_number(page, site_url):
     data = [{"power": p, "toughness": "1", "name": p} for p in ("10", "*", "2", "-1", "1+*", "1")]
-    page.route("**/first_card_by_power_toughness.json", lambda route: route.fulfill(json=data))
+    page.route(
+        "**/first_card_by_power_toughness.json", lambda route: route.fulfill(json=encode_rows(data))
+    )
     page.goto(site_url + "#/first_card_by_power_toughness")
     page.wait_for_selector(".ag-row")
 
@@ -302,7 +305,9 @@ def test_supercycle_time_and_dates_sort_chronologically(page, site_url):
         {"supercycle": "A", "time": "9 months", "days": 270, "startDate": "1993-08-05"},
         {"supercycle": "C", "time": "2 years", "days": 730, "startDate": "2011-02-04"},
     ]
-    page.route("**/supercycle_completion_time.json", lambda route: route.fulfill(json=data))
+    page.route(
+        "**/supercycle_completion_time.json", lambda route: route.fulfill(json=encode_rows(data))
+    )
     page.goto(site_url + "#/supercycle_completion_time")
     page.wait_for_selector(".ag-row")
 
@@ -322,7 +327,9 @@ def test_long_card_lists_wrap_and_leave_other_columns_visible(page, site_url):
         "startDate": "2003-04-01",
         "endDate": "2014-03-31",
     }
-    page.route("**/supercycle_completion_time.json", lambda route: route.fulfill(json=[row]))
+    page.route(
+        "**/supercycle_completion_time.json", lambda route: route.fulfill(json=encode_rows([row]))
+    )
     page.goto(site_url + "#/supercycle_completion_time")
     page.wait_for_selector(".ag-row")
 
@@ -357,3 +364,29 @@ def test_explains_when_the_grid_library_is_blocked(browser, site_url):
     page.wait_for_selector("#report-list li")
     assert page.is_hidden("#app-error")
     context.close()
+
+
+def test_shortened_links_are_restored(page, site_url):
+    image_id = "62a983b4-ac73-4949-9317-05a75a8ce164"
+    image = f"https://cards.scryfall.io/normal/back/6/2/{image_id}.jpg"
+    foreign = "https://scryfall.com/card/psal/C60/es/bosque?utm_source=api"
+    data = [
+        {
+            "name": "Rabaroo Troop",
+            "count": 2,
+            "scryfall_uri": "https://scryfall.com/card/tla/32/rabaroo-troop?utm_source=api",
+            "image_uri": f"{image}?1783904995",
+        },
+        {"name": "Forest", "count": 1, "scryfall_uri": foreign, "image_uri": ""},
+    ]
+    page.route("**/count_cards_by_name.json", lambda route: route.fulfill(json=encode_rows(data)))
+    page.route("https://cards.scryfall.io/**", lambda route: route.fulfill(body=""))
+    with page.expect_request(image, timeout=5000):
+        page.goto(site_url + "#/count_cards_by_name")
+    page.wait_for_selector(".ag-row")
+
+    links = page.locator(".ag-row a.card-link")
+    assert [link.get_attribute("href") for link in links.all()] == [
+        "https://scryfall.com/card/tla/32?utm_source=api",
+        foreign,
+    ]

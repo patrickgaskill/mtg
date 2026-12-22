@@ -222,9 +222,31 @@ function fetchJson(url) {
   });
 }
 
+// Undo encode_rows in site.py: rebuild row objects and shortened Scryfall links.
+const LINK_DECODERS = {
+  scryfall_uri: (path) => `https://scryfall.com/card/${path}?utm_source=api`,
+  image_uri: (code) => {
+    const id = code.slice(1);
+    const side = code[0] === 'b' ? 'back' : 'front';
+    return `https://cards.scryfall.io/normal/${side}/${id[0]}/${id[1]}/${id}.jpg`;
+  },
+};
+
+function decodeRows({ fields, rows }) {
+  return rows.map((values) => {
+    const row = {};
+    fields.forEach((field, index) => {
+      const value = values[index];
+      const decode = LINK_DECODERS[field];
+      row[field] = decode && value && !value.startsWith('https:') ? decode(value) : value;
+    });
+    return row;
+  });
+}
+
 function loadReportData(report) {
   if (!state.dataCache.has(report.name)) {
-    const request = fetchJson(report.dataFile).catch((error) => {
+    const request = fetchJson(report.dataFile).then(decodeRows).catch((error) => {
       state.dataCache.delete(report.name);
       throw error;
     });

@@ -110,7 +110,8 @@ class MyAggregator(Aggregator):
 ### Site
 
 `site.write_site` writes `manifest.json` (report metadata, column defs, explanations rendered
-to HTML), one `<name>.json` per report, the static app from `mtg/static/`, and `<name>.html`
+to HTML, set names), one `<name>.json` per report (packed by `encode_rows`, unpacked by `decodeRows` in
+`app.js`; change them together), the static app from `mtg/static/`, and `<name>.html`
 redirect stubs for old links. The app routes with the URL fragment (`#/<name>?field:keyword=0`)
 so GitHub Pages serves every view from `index.html`. AG Grid, Popper, and Tippy load from CDNs
 at pinned versions.
