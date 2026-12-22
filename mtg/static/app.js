@@ -392,8 +392,11 @@ function showReport(report, params) {
     isExternalFilterPresent,
     doesExternalFilterPass,
     onFirstDataRendered: (event) => {
-      // Auto-size all columns to fit content on initial load
-      event.api.autoSizeAllColumns(false);
+      // Fit columns to their content, except wrapping card lists: on one line those
+      // push the other columns off screen. AG Grid's autoSizeAllColumns ignores
+      // suppressAutoSize, so skip them here; they flex to fill the remaining width.
+      const columns = event.api.getColumns().filter((c) => !c.getColDef().suppressAutoSize);
+      event.api.autoSizeColumns(columns, false);
     },
   };
 

@@ -83,7 +83,8 @@ class FunctionalReprintsAggregator(Aggregator):
         {
             "field": "reprints",
             "headerName": "Functional Reprints",
-            "width": 500,
+            "flex": 1,
+            "minWidth": 280,
             "wrapText": True,
             "autoHeight": True,
             "suppressAutoSize": True,
