@@ -1,5 +1,6 @@
 # Magic: The Gathering Supercycles Tracking
 # A supercycle is a cycle that spans multiple sets/blocks
+# Double-faced and adventure cards need their full Scryfall name ("Front // Back")
 # finished: true means all expected cards in the cycle have been printed
 
 supercycles:
@@ -396,9 +397,9 @@ supercycles:
   - name: Delver Evolution
     finished: true # Descent into madness of a single researcher
     cards:
-      - Delver of Secrets
-      - Aberrant Researcher
-      - Docent of Perfection
+      - Delver of Secrets // Insectile Aberration
+      - Aberrant Researcher // Perfected Form
+      - Docent of Perfection // Final Iteration
 
   - name: Mana/Draw Rocks
     finished: true # Artifacts tapping for colorless or drawing cards

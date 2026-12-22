@@ -3,7 +3,9 @@
 import pytest
 
 from mtg.aggregators.creature_type_aggregators import (
+    CreatureTypeCombinationCountAggregator,
     CreatureTypeCountAggregator,
+    FirstCreatureTypeByColorAggregator,
     RulesOnlyCreatureTypesAggregator,
     TokenOnlyCreatureTypesAggregator,
 )
@@ -58,6 +60,85 @@ class TestCreatureTypeCount:
         feed(aggregator, make_card(type_line="Artifact Creature — Equipment Lizard"))
         assert aggregator.counts == {"Lizard": 1}
 
+    @pytest.mark.parametrize(
+        "aggregator_class", [CreatureTypeCountAggregator, CreatureTypeCombinationCountAggregator]
+    )
+    def test_reprints_count_once(self, aggregator_class):
+        aggregator = aggregator_class()
+        feed(
+            aggregator,
+            make_card(name="A", set="one"),
+            make_card(name="A", set="two"),
+            make_card(name="B"),
+        )
+        assert [row["count"] for row in aggregator.get_sorted_data()] == [2]
+
+    def test_rarest_types_come_first_by_distinct_cards(self):
+        aggregator = CreatureTypeCountAggregator()
+        feed(
+            aggregator,
+            make_card(name="A"),
+            make_card(name="B"),
+            *(make_card(name="C", set=s, type_line="Creature — Atog") for s in "xyz"),
+        )
+        rows = [(row["creatureType"], row["count"]) for row in aggregator.get_sorted_data()]
+        assert rows == [("Atog", 1), ("Elf", 2)]
+
+
+class TestFirstCreatureTypeByColor:
+    @staticmethod
+    def rows(*cards):
+        aggregator = FirstCreatureTypeByColorAggregator()
+        feed(aggregator, *cards)
+        return {
+            (row["creatureType"], row["color"]): row["image_uri"]
+            for row in aggregator.get_sorted_data()
+        }
+
+    def test_double_faced_card_uses_each_faces_colors(self):
+        # Scryfall puts colors only on the faces of transform and modal cards.
+        card = make_card(
+            name="Plargg, Dean of Chaos // Augusta, Dean of Order",
+            type_line="Legendary Creature — Orc Shaman // Legendary Creature — Human Cleric",
+            layout="modal_dfc",
+            card_faces=[
+                {
+                    "type_line": "Legendary Creature — Orc Shaman",
+                    "colors": ["R"],
+                    "image_uris": {"normal": "front.jpg"},
+                },
+                {
+                    "type_line": "Legendary Creature — Human Cleric",
+                    "colors": ["W"],
+                    "image_uris": {"normal": "back.jpg"},
+                },
+            ],
+        )
+        assert self.rows(card) == {
+            ("Orc", "Red"): "front.jpg",
+            ("Shaman", "Red"): "front.jpg",
+            ("Human", "White"): "back.jpg",
+            ("Cleric", "White"): "back.jpg",
+        }
+
+    def test_colorless_face_stays_colorless(self):
+        card = make_card(
+            layout="transform",
+            card_faces=[{"type_line": "Artifact Creature — Golem", "colors": []}],
+        )
+        assert set(self.rows(card)) == {("Golem", "Colorless")}
+
+    def test_faces_without_colors_use_the_cards(self):
+        card = make_card(
+            layout="adventure",
+            colors=["R"],
+            card_faces=[
+                {"type_line": "Creature — Giant"},
+                {"type_line": "Instant — Adventure"},
+            ],
+        )
+        assert set(self.rows(card)) == {("Giant", "Red")}
+
 
 class TestTokenOnlyCreatureTypes:
     def test_type_on_kindred_card_is_not_token_only(self):
@@ -69,6 +150,16 @@ class TestTokenOnlyCreatureTypes:
     def test_only_types_in_the_rules(self):
         aggregator = TokenOnlyCreatureTypesAggregator(type_context(["Germ"]))
         feed(aggregator, make_card(type_line="Token Creature — Germ Gnome", layout="token"))
+        assert [row["creatureType"] for row in aggregator.get_sorted_data()] == ["Germ"]
+
+    def test_digital_cards_and_tokens_are_ignored(self):
+        aggregator = TokenOnlyCreatureTypesAggregator()
+        feed(
+            aggregator,
+            make_card(type_line="Token Creature — Germ", layout="token"),
+            make_card(type_line="Creature — Germ", digital=True),
+            make_card(type_line="Token Creature — Servo", layout="token", digital=True),
+        )
         assert [row["creatureType"] for row in aggregator.get_sorted_data()] == ["Germ"]
 
     def test_double_faced_token_counts_as_token(self):

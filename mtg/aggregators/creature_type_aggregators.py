@@ -47,8 +47,8 @@ class CreatureTypeCountAggregator(CreatureTypeAggregator):
     description = "Count of cards for each creature subtype"
     explanation = (
         "Counts how many distinct cards exist for each creature subtype, sorted ascending"
-        " to highlight the rarest types. Excludes Changelings and other"
-        ' "all creature types" cards.'
+        " to highlight the rarest types. Reprints of a card count once. Excludes"
+        ' Changelings and other "all creature types" cards.'
     )
     column_defs = [
         CREATURE_TYPE_COLUMN,
@@ -58,10 +58,10 @@ class CreatureTypeCountAggregator(CreatureTypeAggregator):
     prefer_latest = True
 
     def sorted_items(self):
-        return sorted(self.best.items(), key=lambda item: self.counts[item[0]])
+        return sorted(self.best.items(), key=lambda item: len(self.names[item[0]]))
 
     def extra_fields(self, key, _card, _face, /):
-        return {"count": self.counts[key]}
+        return {"count": len(self.names[key])}
 
 
 class FirstCardByCreatureTypeAggregator(CreatureTypeAggregator):
@@ -85,7 +85,8 @@ class CreatureTypeCombinationCountAggregator(CreatureTypeAggregator):
     description = "Unique creature subtype combinations and their first cards"
     explanation = (
         "Every unique combination of creature subtypes (e.g., Human Wizard, Elf Warrior),"
-        " with the first card printed for each combination and how many cards share it."
+        " with the first card printed for each combination and how many"
+        " distinct cards share it."
     )
     column_defs = [
         {"field": "combination", "headerName": "Type Combination", "width": 250},
@@ -102,7 +103,7 @@ class CreatureTypeCombinationCountAggregator(CreatureTypeAggregator):
         return {"combination": " ".join(key)}
 
     def extra_fields(self, key, _card, _face, /):
-        return {"count": self.counts[key]}
+        return {"count": len(self.names[key])}
 
 
 class FirstCreatureTypeByColorAggregator(CreatureTypeAggregator):
@@ -114,7 +115,8 @@ class FirstCreatureTypeByColorAggregator(CreatureTypeAggregator):
     explanation = (
         "The first card printed for each combination of creature type and color (e.g.,"
         " the first red Whale, the first green Giraffe), tracking when each type first"
-        " appeared in each color."
+        " appeared in each color. Each face of a double-faced card counts for its own"
+        " types and colors."
     )
     column_defs = [
         CREATURE_TYPE_COLUMN,
@@ -129,8 +131,14 @@ class FirstCreatureTypeByColorAggregator(CreatureTypeAggregator):
     def keys(self, card: Card) -> Iterable[tuple[Any, Face | None]]:
         if card.is_all_creature_types:
             return ()
-        colors = [COLOR_NAMES.get(c, c) for c in card.colors] or ["Colorless"]
-        return (((subtype, color), None) for subtype in card.creature_subtypes for color in colors)
+        # Double-faced cards have types and colors per face, so pair them face by face.
+        keys: dict[tuple[str, str], Face] = {}
+        for face in card.faces:
+            colors = [COLOR_NAMES.get(c, c) for c in face.colors] or ["Colorless"]
+            for subtype in face.creature_subtypes:
+                for color in colors:
+                    keys.setdefault((subtype, color), face)
+        return keys.items()
 
     def key_fields(self, key: tuple[str, str]) -> dict[str, Any]:
         subtype, color = key
@@ -165,10 +173,10 @@ class TokenOnlyCreatureTypesAggregator(FirstCardByKeyAggregator):
         "Creature types from the comprehensive rules that are in the type line of at least "
         "one printed token card but no regular card (e.g., Pentavite, Germ, Servo). Pentavus "
         "creates Pentavite tokens, but no regular card is itself a Pentavite. Regular cards "
-        "exclude Un-set, silver and gold bordered, memorabilia, and playtest cards, so a type"
-        " seen only on those and on tokens still counts. Tokens with no official printed "
-        "token card don't count; types seen only that way are under Rules-Only Creature "
-        "Types."
+        "exclude digital-only, Un-set, silver and gold bordered, memorabilia, and playtest"
+        " cards, so a type seen only on those and on tokens still counts. Tokens with no"
+        " official printed token card don't count; types seen only that way are under"
+        " Rules-Only Creature Types."
     )
     column_defs = [CREATURE_TYPE_COLUMN, *card_columns("Example Token")]
 
@@ -183,7 +191,8 @@ class TokenOnlyCreatureTypesAggregator(FirstCardByKeyAggregator):
         if card.is_all_creature_types:
             return
         if card.is_token:
-            super().process_card(card)
+            if not card.is_digital:
+                super().process_card(card)
         elif card.is_traditional:
             self.card_types.update(card.creature_subtypes)
 

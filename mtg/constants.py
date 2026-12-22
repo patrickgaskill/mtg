@@ -30,6 +30,7 @@ EXCLUDED_COLLECTOR_NUMBER_SETS = {
     "prm",  # Magic Online Promos — Magic Online catalog IDs
     "pwor",  # World Championship Promos — event years
     "pz2",  # Treasure Chest — Magic Online catalog IDs
+    "slc",  # Secret Lair Countdown, numbered by year
     "unk",  # Unknown Event
     "wmc",  # World Magic Cup Qualifiers — event years
 }
@@ -44,22 +45,18 @@ NON_TRADITIONAL_BORDERS = {"silver", "gold"}
 NON_TRADITIONAL_PROMO_TYPES = {"playtest"}
 
 # Foil-related constants
-FOIL_PROMO_TYPES = {
-    "confettifoil",
+# Promo types ending in this name a foil treatment, e.g. "surgefoil". Matching the
+# suffix picks up new treatments without a code change.
+FOIL_PROMO_SUFFIX = "foil"
+# Foil treatments whose promo type doesn't end in FOIL_PROMO_SUFFIX.
+IRREGULAR_FOIL_PROMO_TYPES = {
     "doublerainbow",
     "embossed",
-    "galaxyfoil",
     "gilded",
-    "halofoil",
     "invisibleink",
     "neonink",
     "oilslick",
-    "rainbowfoil",
-    "raisedfoil",
-    "ripplefoil",
-    "silverfoil",
     "stepandcompleat",
-    "surgefoil",
     "textured",
 }
 
@@ -156,6 +153,27 @@ LAND_TYPES = frozenset(
         "Tower",
         "Town",
         "Urza's",
+    }
+)
+
+CARD_TYPES = frozenset(
+    {
+        "Artifact",
+        "Battle",
+        "Conspiracy",
+        "Creature",
+        "Dungeon",
+        "Enchantment",
+        "Instant",
+        "Kindred",
+        "Land",
+        "Phenomenon",
+        "Plane",
+        "Planeswalker",
+        "Scheme",
+        "Sorcery",
+        "Tribal",
+        "Vanguard",
     }
 )
 

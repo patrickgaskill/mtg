@@ -65,7 +65,7 @@ class TestFunctionalSignature:
         )
         assert _functional_signature(to_card(llanowar)) == _functional_signature(to_card(fyndhorn))
 
-    def test_type_line_does_not_affect_signature(self):
+    def test_subtypes_do_not_affect_signature(self):
         a = make_card(
             name="A",
             mana_cost="{G}",
@@ -85,6 +85,22 @@ class TestFunctionalSignature:
             type_line="Creature — Bird",
         )
         assert _functional_signature(to_card(a)) == _functional_signature(to_card(b))
+
+    def test_different_card_types_different_signature(self):
+        def burn(name, type_line):
+            return make_card(
+                name=name,
+                mana_cost="{1}{R}",
+                oracle_text=f"{name} deals 3 damage to any target.",
+                colors=["R"],
+                type_line=type_line,
+            )
+
+        hammer = _functional_signature(to_card(burn("Volcanic Hammer", "Sorcery")))
+        spear = _functional_signature(to_card(burn("Searing Spear", "Instant")))
+        strike = _functional_signature(to_card(burn("Lightning Strike", "Instant")))
+        assert spear == strike
+        assert hammer != strike
 
     def test_name_in_oracle_text_normalized(self):
         a = make_card(

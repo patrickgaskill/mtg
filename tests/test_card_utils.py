@@ -216,6 +216,18 @@ class TestIsTraditionalCard:
         }
         assert card_utils.is_traditional_card(card) is False
 
+    def test_digital_only_printing_excluded(self):
+        """Test that Arena, Alchemy, and Magic Online printings are filtered."""
+        card = {
+            "set_type": "alchemy",
+            "layout": "normal",
+            "set": "ydsk",
+            "border_color": "black",
+            "digital": True,
+        }
+        assert card_utils.is_traditional_card(card) is False
+        assert card_utils.is_traditional_card({**card, "digital": False}) is True
+
     def test_playtest_promo_type_excluded(self):
         """Test that Mystery Booster playtest cards are filtered."""
         card = {

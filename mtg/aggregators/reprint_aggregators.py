@@ -5,6 +5,7 @@ from collections import defaultdict
 from typing import Any
 
 from mtg.card import Card, Face
+from mtg.constants import CARD_TYPES
 
 from .base import Aggregator
 
@@ -21,6 +22,7 @@ def _normalize_oracle_text(text: str | None, name: str | None) -> str:
 def _face_signature(face: Face) -> tuple:
     """Build a functional signature for a single card face."""
     return (
+        face.types & CARD_TYPES,
         face.mana_cost,
         _normalize_oracle_text(face.oracle_text, face.name),
         face.power,
@@ -32,9 +34,9 @@ def _face_signature(face: Face) -> tuple:
 
 
 def _functional_signature(card: Card) -> tuple:
-    """Build a functional signature for a card, excluding name and type line.
+    """Build a functional signature for a card, excluding name, supertypes, and subtypes.
 
-    Cards share a signature when they are mechanically identical: same mana cost,
+    Cards share a signature when they are mechanically identical: same card types, mana cost,
     rules text (with name references normalized), power/toughness, loyalty,
     defense, and colors. Multi-faced cards must match face-for-face.
     """
@@ -47,8 +49,8 @@ class FunctionalReprintsAggregator(Aggregator):
     """Find cards with the most functional reprints.
 
     A functional reprint is a newer card that is mechanically identical to an
-    older card, differing only in name and possibly type line. Basic lands are
-    excluded.
+    older card, differing only in name and possibly supertypes or subtypes. Basic
+    lands are excluded.
     """
 
     name = "most_functional_reprints"
@@ -56,8 +58,9 @@ class FunctionalReprintsAggregator(Aggregator):
     description = "Cards with the most functional reprints"
     explanation = (
         "A **functional reprint** is a newer card that is mechanically identical to"
-        " an older card: same mana cost, rules text, power/toughness, loyalty,"
-        " defense, and colors, differing only in name and possibly the type line."
+        " an older card: same card types, mana cost, rules text, power/toughness, loyalty,"
+        " defense, and colors, differing only in name and possibly supertypes or subtypes"
+        " (e.g. Elf or Legendary)."
         " For example, Fyndhorn Elves is a functional reprint of Llanowar Elves."
         " The original card is listed alongside every later card that matches it."
         " Basic lands are excluded."

@@ -3,6 +3,7 @@
 from mtg.aggregators.first_card_aggregators import FirstCardByPowerToughnessAggregator
 from mtg.aggregators.metadata_aggregators import (
     CountCardIllustrationsBySetAggregator,
+    FoilTypesAggregator,
     MostPrintingsSameArtAggregator,
     MostUniqueIllustrationsAggregator,
 )
@@ -67,3 +68,17 @@ class TestFirstCardByPowerToughness:
         feed(aggregator, sample_creature)
         (row,) = aggregator.get_sorted_data()
         assert (row["power"], row["toughness"], row["name"]) == ("2", "2", "Grizzly Bears")
+
+
+def test_foil_types_include_new_treatments_but_not_other_promos():
+    aggregator = FoilTypesAggregator()
+    feed(
+        aggregator,
+        {
+            "name": "Sol Ring",
+            "set": "tst",
+            "promo_types": ["boosterfun", "cosmicfoil", "singularityfoil", "textured"],
+        },
+    )
+    (row,) = aggregator.get_sorted_data()
+    assert row["foilTypes"] == "cosmicfoil, singularityfoil, textured"

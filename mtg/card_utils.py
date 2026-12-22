@@ -126,6 +126,8 @@ def is_traditional_card(
     """
     Determine if a card is considered traditional.
 
+    Digital-only printings (Magic Online, Arena, Alchemy) never are.
+
     Args:
         card (dict[str, Any]): A dictionary representing a card.
         non_traditional_set_types (set[str], optional): Set of non-traditional set types.
@@ -140,7 +142,7 @@ def is_traditional_card(
         return False
     if card.get("layout") in non_traditional_layouts:
         return False
-    if card.get("set") == "past":
+    if card.get("digital") or card.get("set") == "past":
         return False
     if non_traditional_promo_types.intersection(card.get("promo_types", [])):
         return False

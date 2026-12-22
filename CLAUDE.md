@@ -118,6 +118,8 @@ Constants in `constants.py` define what counts as "traditional" cards:
 - `NON_TRADITIONAL_BORDERS` - silver/gold borders
 - `NON_TRADITIONAL_PROMO_TYPES` - playtest cards
 
+Digital-only printings (Scryfall's `digital` flag) aren't traditional either.
+
 `Card.is_traditional` applies them; set `traditional_only = True` rather than checking by hand.
 
 ### Type Handling

@@ -42,6 +42,7 @@ class Face:
     # This face's own image, or "" when the card shares one image across faces.
     image_uri: str
     types: frozenset[str]
+    creature_subtypes: tuple[str, ...]
 
     @property
     def is_all_creature_types(self) -> bool:
@@ -49,20 +50,33 @@ class Face:
         return self.name == MISTFORM_ULTIMUS or "Changeling" in self.keywords
 
     @classmethod
-    def from_scryfall(cls, data: dict[str, Any], keywords: tuple[str, ...]) -> "Face":
+    def from_scryfall(
+        cls,
+        data: dict[str, Any],
+        keywords: tuple[str, ...],
+        card_colors: tuple[str, ...],
+        non_creature_subtypes: frozenset[str],
+        land_types: frozenset[str],
+    ) -> "Face":
+        type_line = data.get("type_line") or ""
+        colors = data.get("colors")
         return cls(
             name=data.get("name") or "",
-            type_line=data.get("type_line") or "",
+            type_line=type_line,
             mana_cost=data.get("mana_cost") or "",
             oracle_text=data.get("oracle_text") or "",
             power=data.get("power") or "",
             toughness=data.get("toughness") or "",
             loyalty=data.get("loyalty") or "",
             defense=data.get("defense") or "",
-            colors=tuple(data.get("colors") or ()),
+            # Split, flip, and adventure cards list colors only on the card.
+            colors=card_colors if colors is None else tuple(colors),
             keywords=keywords,
             image_uri=(data.get("image_uris") or {}).get("normal", ""),
             types=frozenset(extract_types(data)),
+            creature_subtypes=tuple(
+                sorted(extract_creature_subtypes(type_line, non_creature_subtypes, land_types))
+            ),
         )
 
 
@@ -95,6 +109,8 @@ class Card:
     is_multiface: bool
     sort_key: tuple[date, str, int, str]
     is_traditional: bool
+    # Printed only in a video game, such as Arena or Magic Online.
+    is_digital: bool
     types: frozenset[str]
     # Sorted, so rows derived from one card come out in a stable order.
     creature_subtypes: tuple[str, ...]
@@ -103,6 +119,12 @@ class Card:
     @property
     def is_token(self) -> bool:
         return self.layout in TOKEN_LAYOUTS
+
+    @property
+    def distinct_name(self) -> str:
+        """Name for counting distinct cards: reversible cards are named "X // X"."""
+        front, separator, back = self.name.partition(" // ")
+        return front if separator and front == back else self.name
 
     def link(self, face: Face | None = None) -> dict[str, str]:
         """Scryfall link and image for report rows, preferring the face's own image."""
@@ -124,14 +146,18 @@ class Card:
         other subtypes on the same type line; pass the rules type lists when loaded.
         """
         keywords = tuple(data.get("keywords") or ())
+        colors = tuple(data.get("colors") or ())
         raw_faces = [f for f in data.get("card_faces") or () if isinstance(f, dict)]
         is_multiface = bool(raw_faces)
         if is_multiface:
             # Scryfall doesn't list keywords per face.
-            faces = tuple(Face.from_scryfall(f, ()) for f in raw_faces)
+            faces = tuple(
+                Face.from_scryfall(f, (), colors, non_creature_subtypes, land_types)
+                for f in raw_faces
+            )
             oracle_text = " ".join(face.oracle_text for face in faces)
         else:
-            faces = (Face.from_scryfall(data, keywords),)
+            faces = (Face.from_scryfall(data, keywords, colors, non_creature_subtypes, land_types),)
             oracle_text = data.get("oracle_text") or ""
 
         released_at = data.get("released_at") or ""
@@ -151,7 +177,7 @@ class Card:
             oracle_text=oracle_text,
             power=data.get("power") or "",
             toughness=data.get("toughness") or "",
-            colors=tuple(data.get("colors") or ()),
+            colors=colors,
             keywords=keywords,
             finishes=tuple(data.get("finishes") or ()),
             promo_types=tuple(data.get("promo_types") or ()),
@@ -162,6 +188,7 @@ class Card:
             is_multiface=is_multiface,
             sort_key=get_sort_key(data),
             is_traditional=is_traditional_card(data),
+            is_digital=bool(data.get("digital")),
             types=frozenset(extract_types(data)),
             creature_subtypes=tuple(
                 sorted(extract_creature_subtypes(type_line, non_creature_subtypes, land_types))
