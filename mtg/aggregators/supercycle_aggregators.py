@@ -117,6 +117,10 @@ class SupercycleTimeAggregator(Aggregator):
                 self.card_dates[card] for card in cycle["cards"] if card in self.card_dates
             ]
             if not card_dates:
+                self.warnings.append(
+                    f"Supercycle '{name}' matches no card data; skipping it."
+                    " Double-faced cards need their full name (Front // Back)."
+                )
                 continue
 
             earliest_date = min(card_dates)
