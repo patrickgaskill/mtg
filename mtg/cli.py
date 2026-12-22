@@ -5,7 +5,7 @@ import socketserver
 import sys
 import threading
 import webbrowser
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 from typing import Annotated
@@ -215,7 +215,12 @@ def generate(
         raise typer.Exit(1) from None
 
     reports = build_reports(aggregators)
-    write_site(output_folder, reports, generated_at=datetime.now())
+    write_site(
+        output_folder,
+        reports,
+        generated_at=datetime.now(UTC),
+        data_date=scryfall.data_date(input_file),
+    )
 
     for report in reports:
         logger.info("{}: {} records", report.aggregator.display_name, len(report.rows))

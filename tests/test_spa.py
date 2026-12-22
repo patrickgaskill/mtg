@@ -126,8 +126,21 @@ def test_home_lists_every_report(page, site_url):
     page.wait_for_selector("#report-list li")
 
     assert page.locator("#report-list li").count() == len(AGGREGATOR_CLASSES)
-    assert page.text_content("#generated-at").startswith("Data from Scryfall as of")
+    assert re.fullmatch(
+        r"Reports generated \d{4}-\d\d-\d\d \d\d:\d\d UTC\.", page.text_content("#generated-at")
+    )
     assert page.title() == "MTG Card Data Reports"
+
+
+def test_home_shows_the_card_data_date(page, site_url):
+    manifest = {"generatedAt": "2026-01-02 08:04 UTC", "dataDate": "2026-01-01", "reports": []}
+    page.route("**/manifest.json", lambda route: route.fulfill(json=manifest))
+    page.goto(site_url)
+    page.wait_for_selector("#home-view:not([hidden])")
+
+    assert page.text_content("#generated-at") == (
+        "Scryfall card data from 2026-01-01. Reports generated 2026-01-02 08:04 UTC."
+    )
 
 
 def test_report_page(page, site_url):

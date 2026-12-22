@@ -146,11 +146,13 @@ def find_latest_default_cards(data_folder: Path) -> Path | None:
         file for pattern in DATA_FILE_PATTERNS for file in data_folder.glob(pattern)
     ]
 
-    def date_key(file: Path) -> str:
-        match = re.search(r"\d{4}-\d{2}-\d{2}", file.name)
-        return match.group() if match else ""
+    return max(default_cards_files, key=lambda file: data_date(file) or "", default=None)
 
-    return max(default_cards_files, key=date_key, default=None)
+
+def data_date(input_file: Path) -> str | None:
+    """The day Scryfall last updated a bulk file, from the date `download` puts in its name."""
+    match = re.search(r"\d{4}-\d{2}-\d{2}", input_file.name)
+    return match.group() if match else None
 
 
 def iter_cards(input_file: Path) -> Iterator[dict[str, Any]]:

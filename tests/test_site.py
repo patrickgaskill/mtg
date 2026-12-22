@@ -1,7 +1,7 @@
 """Tests for writing the report site."""
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime, timedelta, timezone
 
 from mtg.aggregators.count_aggregators import FinishesByNameAggregator
 from mtg.aggregators.type_aggregators import MaximalPrintedTypesAggregator
@@ -16,10 +16,17 @@ def test_writes_manifest_data_and_redirects(tmp_path):
         Report(MaximalPrintedTypesAggregator(), []),
     ]
 
-    write_site(tmp_path, reports, generated_at=datetime(2026, 1, 2, 3, 4, 5))
+    eastern = timezone(timedelta(hours=-5))
+    write_site(
+        tmp_path,
+        reports,
+        generated_at=datetime(2026, 1, 2, 3, 4, 5, tzinfo=eastern),
+        data_date="2026-01-01",
+    )
 
     manifest = json.loads((tmp_path / "manifest.json").read_text())
-    assert manifest["generatedAt"] == "2026-01-02 03:04:05"
+    assert manifest["generatedAt"] == "2026-01-02 08:04 UTC"
+    assert manifest["dataDate"] == "2026-01-01"
     finishes, maximal = manifest["reports"]
     assert finishes["name"] == "count_finishes_by_name"
     assert finishes["dataFile"] == "count_finishes_by_name.json"
@@ -39,7 +46,7 @@ def test_markdown_explanations_are_rendered(tmp_path):
     class Bold(FinishesByNameAggregator):
         explanation = "A **bold** claim."
 
-    write_site(tmp_path, [Report(Bold(), [])], generated_at=datetime(2026, 1, 1))
+    write_site(tmp_path, [Report(Bold(), [])], generated_at=datetime(2026, 1, 1, tzinfo=UTC))
 
     (entry,) = json.loads((tmp_path / "manifest.json").read_text())["reports"]
     assert entry["explanationHtml"] == "<p>A <strong>bold</strong> claim.</p>"

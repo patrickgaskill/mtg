@@ -242,7 +242,8 @@ function renderNavigation(manifest) {
     window.location.hash = select.value ? `#/${encodeURIComponent(select.value)}` : '#/';
   });
 
-  el('generated-at').textContent = `Data from Scryfall as of ${manifest.generatedAt}.`;
+  const dataDate = manifest.dataDate ? `Scryfall card data from ${manifest.dataDate}. ` : '';
+  el('generated-at').textContent = `${dataDate}Reports generated ${manifest.generatedAt}.`;
 }
 
 function destroyGrid() {
