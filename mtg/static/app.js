@@ -220,32 +220,70 @@ function loadReportData(report) {
   return state.dataCache.get(report.name);
 }
 
+function renderReportItem(report) {
+  const item = document.createElement('li');
+  item.className = 'report-item';
+  item.dataset.searchText = `${report.displayName} ${report.description}`.toLowerCase();
+  const link = document.createElement('a');
+  link.href = `#/${encodeURIComponent(report.name)}`;
+  link.textContent = report.displayName;
+  const description = document.createElement('p');
+  description.className = 'report-description';
+  description.textContent = report.description;
+  const rows = document.createElement('span');
+  rows.className = 'report-rows';
+  rows.textContent = ` (${report.rowCount.toLocaleString()} rows)`;
+  description.appendChild(rows);
+  item.append(link, description);
+  return item;
+}
+
+// Hide reports that lack any of the typed words, and sections left empty.
+function filterReportList(query) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  let matches = 0;
+  for (const section of el('report-list').children) {
+    let shown = 0;
+    for (const item of section.querySelectorAll('.report-item')) {
+      item.hidden = !words.every((word) => item.dataset.searchText.includes(word));
+      if (!item.hidden) shown += 1;
+    }
+    section.hidden = shown === 0;
+    matches += shown;
+  }
+  el('no-matches').hidden = matches > 0;
+}
+
 function renderNavigation(manifest) {
   const select = el('nav-select');
-  const list = el('report-list');
+  const sections = new Map();
 
+  // Reports arrive in site order, so sections do too.
   for (const report of manifest.reports) {
+    if (!sections.has(report.category)) {
+      const group = document.createElement('optgroup');
+      group.label = report.category;
+      select.appendChild(group);
+
+      const section = document.createElement('section');
+      const heading = document.createElement('h2');
+      heading.textContent = report.category;
+      const list = document.createElement('ul');
+      list.className = 'reports-list';
+      section.append(heading, list);
+      el('report-list').appendChild(section);
+      sections.set(report.category, { group, list });
+    }
+    const { group, list } = sections.get(report.category);
+
     const option = document.createElement('option');
     option.value = report.name;
     option.textContent = report.displayName;
-    select.appendChild(option);
-
-    const item = document.createElement('li');
-    item.className = 'report-item';
-    const link = document.createElement('a');
-    link.href = `#/${encodeURIComponent(report.name)}`;
-    link.textContent = report.displayName;
-    const description = document.createElement('p');
-    description.className = 'report-description';
-    description.textContent = report.description;
-    const rows = document.createElement('span');
-    rows.className = 'report-rows';
-    rows.textContent = ` (${report.rowCount.toLocaleString()} rows)`;
-    description.appendChild(rows);
-    item.append(link, description);
-    list.appendChild(item);
+    group.appendChild(option);
+    list.appendChild(renderReportItem(report));
   }
 
+  el('report-search').addEventListener('input', (event) => filterReportList(event.target.value));
   select.addEventListener('change', () => {
     window.location.hash = select.value ? `#/${encodeURIComponent(select.value)}` : '#/';
   });

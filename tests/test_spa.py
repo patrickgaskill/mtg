@@ -20,7 +20,7 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 from mtg import cli
-from mtg.aggregators import AGGREGATOR_CLASSES
+from mtg.aggregators import AGGREGATOR_CLASSES, REPORT_CATEGORIES
 from mtg.config import Paths
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -130,6 +130,32 @@ def test_home_lists_every_report(page, site_url):
         r"Reports generated \d{4}-\d\d-\d\d \d\d:\d\d UTC\.", page.text_content("#generated-at")
     )
     assert page.title() == "MTG Card Data Reports"
+
+
+def test_home_groups_reports_by_category(page, site_url):
+    page.goto(site_url)
+    page.wait_for_selector("#report-list li")
+
+    assert page.locator("#report-list h2").all_text_contents() == list(REPORT_CATEGORIES)
+    assert page.locator("#nav-select optgroup").count() == len(REPORT_CATEGORIES)
+
+
+def test_home_search_filters_reports_and_sections(page, site_url):
+    page.goto(site_url)
+    page.wait_for_selector("#report-list li")
+
+    page.fill("#report-search", "LEGENDARY first")
+    assert page.locator("#report-list li:visible a").all_text_contents() == [
+        "First Legendary by Creature Type"
+    ]
+    assert page.locator("#report-list h2:visible").all_text_contents() == ["Firsts"]
+
+    page.fill("#report-search", "zzz")
+    assert page.is_visible("#no-matches")
+
+    page.fill("#report-search", "")
+    assert page.locator("#report-list li:visible").count() == len(AGGREGATOR_CLASSES)
+    assert page.is_hidden("#no-matches")
 
 
 def test_home_shows_the_card_data_date(page, site_url):

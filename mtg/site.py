@@ -17,6 +17,7 @@ from typing import Any
 
 import markdown
 
+from mtg.aggregators import report_category
 from mtg.pipeline import Report
 
 STATIC_FOLDER = Path(__file__).parent / "static"
@@ -41,6 +42,7 @@ def report_manifest_entry(report: Report) -> dict[str, Any]:
         "name": agg.name,
         "displayName": agg.display_name,
         "description": agg.description,
+        "category": report_category(agg.name),
         # Explanations are trusted Markdown from this repository, rendered to HTML here.
         "explanationHtml": markdown.markdown(agg.explanation, extensions=["fenced_code", "tables"])
         if agg.explanation

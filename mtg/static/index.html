@@ -34,8 +34,16 @@
       <section id="home-view" class="home" hidden>
         <h1>MTG Card Data Reports</h1>
         <p class="muted">Magic trivia and records Scryfall search can't easily answer, updated daily.</p>
-        <h2>Reports</h2>
-        <ul id="report-list" class="reports-list"></ul>
+        <input
+          id="report-search"
+          class="report-search"
+          type="search"
+          placeholder="Search reports"
+          aria-label="Search reports"
+          autocomplete="off"
+        >
+        <div id="report-list"></div>
+        <p id="no-matches" class="muted" role="status" hidden>No reports match your search.</p>
         <div class="generation-info">
           <p id="generated-at"></p>
         </div>

@@ -191,7 +191,7 @@ uv run ty check          # type check
 - `tests/test_real_sample.py` checks invariants over `tests/fixtures/scryfall_sample.jsonl.gz`, a few hundred real Scryfall cards. To refresh it and `data/rules/types.json`, run the **Refresh rules and test data** workflow from the Actions tab; it opens a pull request with any changes. Locally, `uv run mtg make-sample` does the same from your latest download.
 - `tests/test_spa.py` drives the site in Chromium. Install it with `uv run playwright install chromium`; the tests fail without it.
 
-To add a report, subclass `Aggregator` (or `FirstCardByKeyAggregator` for "first card per key" reports) in `mtg/aggregators/`, set its `name`, `display_name`, `description`, and `column_defs`, and add the class to `AGGREGATOR_CLASSES` in `mtg/aggregators/registry.py`.
+To add a report, subclass `Aggregator` (or `FirstCardByKeyAggregator` for "first card per key" reports) in `mtg/aggregators/`, set its `name`, `display_name`, `description`, and `column_defs`, and add the class to a section of `REPORT_CATEGORIES` in `mtg/aggregators/registry.py`.
 
 ## Viewing the Reports
 

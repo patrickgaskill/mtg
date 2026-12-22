@@ -35,32 +35,56 @@ from .reprint_aggregators import FunctionalReprintsAggregator
 from .supercycle_aggregators import SupercycleTimeAggregator
 from .type_aggregators import MaximalPrintedTypesAggregator, MaximalTypesWithEffectsAggregator
 
+# Home page sections, in site order. Lead with the records and oddities; the plain
+# counts come last.
+REPORT_CATEGORIES: dict[str, list[type[Aggregator]]] = {
+    "Records and oddities": [
+        SupercycleTimeAggregator,
+        FunctionalReprintsAggregator,
+        MaximalPrintedTypesAggregator,
+        MaximalTypesWithEffectsAggregator,
+    ],
+    "Firsts": [
+        FirstCardByCreatureTypeAggregator,
+        FirstLegendaryByCreatureTypeAggregator,
+        FirstCreatureTypeByColorAggregator,
+        FirstCardByPowerToughnessAggregator,
+        FirstCardByGeneralizedManaCostAggregator,
+    ],
+    "Creature and planeswalker types": [
+        CreatureTypeCountAggregator,
+        TokenOnlyCreatureTypesAggregator,
+        RulesOnlyCreatureTypesAggregator,
+        CreatureTypeCombinationCountAggregator,
+        PlaneswalkerTypeCountAggregator,
+    ],
+    "Art, foils, and promos": [
+        MostUniqueIllustrationsAggregator,
+        MostPrintingsSameArtAggregator,
+        CountCardIllustrationsBySetAggregator,
+        FoilTypesAggregator,
+        PromoTypesAggregator,
+    ],
+    "Printing counts": [
+        CardsByNameAggregator,
+        CardsBySetAndNameAggregator,
+        FinishesByNameAggregator,
+        FinishesBySetAndNameAggregator,
+        MaxCollectorNumberBySetAggregator,
+    ],
+}
+
 AGGREGATOR_CLASSES: list[type[Aggregator]] = [
-    CardsByNameAggregator,
-    FinishesByNameAggregator,
-    CardsBySetAndNameAggregator,
-    FinishesBySetAndNameAggregator,
-    CountCardIllustrationsBySetAggregator,
-    MaxCollectorNumberBySetAggregator,
-    MaximalPrintedTypesAggregator,
-    PromoTypesAggregator,
-    FirstCardByPowerToughnessAggregator,
-    FoilTypesAggregator,
-    SupercycleTimeAggregator,
-    MaximalTypesWithEffectsAggregator,
-    FirstCardByGeneralizedManaCostAggregator,
-    MostPrintingsSameArtAggregator,
-    MostUniqueIllustrationsAggregator,
-    FunctionalReprintsAggregator,
-    CreatureTypeCountAggregator,
-    FirstCardByCreatureTypeAggregator,
-    CreatureTypeCombinationCountAggregator,
-    FirstCreatureTypeByColorAggregator,
-    FirstLegendaryByCreatureTypeAggregator,
-    TokenOnlyCreatureTypesAggregator,
-    RulesOnlyCreatureTypesAggregator,
-    PlaneswalkerTypeCountAggregator,
+    cls for classes in REPORT_CATEGORIES.values() for cls in classes
 ]
+
+
+def report_category(name: str) -> str:
+    """The home page section a report belongs to; "Other" if it isn't registered."""
+    for category, classes in REPORT_CATEGORIES.items():
+        if any(cls.name == name for cls in classes):
+            return category
+    return "Other"
 
 
 def create_aggregators(

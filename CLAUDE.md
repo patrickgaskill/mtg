@@ -35,7 +35,7 @@ mtg/
 │   ├── static/              # The SPA: index.html, app.js, styles.css (no build step)
 │   └── aggregators/
 │       ├── base.py          # Aggregator, FirstCardByKeyAggregator, AggregatorContext
-│       ├── registry.py      # AGGREGATOR_CLASSES: every report, in site order
+│       ├── registry.py      # REPORT_CATEGORIES: every report by home page section, in site order
 │       ├── count_aggregators.py
 │       ├── creature_type_aggregators.py
 │       ├── first_card_aggregators.py
@@ -98,7 +98,8 @@ class MyAggregator(Aggregator):
     def get_sorted_data(self) -> list[dict]: ...
 ```
 
-- Register new reports in `AGGREGATOR_CLASSES` (`aggregators/registry.py`); order there is site order.
+- Register new reports under a section of `REPORT_CATEGORIES` (`aggregators/registry.py`); order there is
+  site order, and `AGGREGATOR_CLASSES` is derived from it.
 - Constructors take one optional `AggregatorContext` (type lists, supercycles file, `today`).
 - "First (or latest) card per key" reports subclass `FirstCardByKeyAggregator` and implement
   `keys(card)` (yield `(key, face)`) and `key_fields(key)`; `counts`, `extra_fields`,

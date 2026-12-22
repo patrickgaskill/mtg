@@ -254,10 +254,23 @@ h1 {
 
 .muted { color: var(--text-muted); }
 
+.report-search {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 10px 12px;
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg-card);
+  color: var(--text);
+}
+
 .reports-list {
   list-style-type: none;
   padding: 0;
+  margin: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 0.75rem;
 }
 
@@ -325,14 +338,8 @@ h1 {
 
 .toolbar .nav-select { margin-bottom: 0; }
 
-/* On the home page the toolbar lines up with the centered report list */
-.is-home .toolbar {
-  max-width: 960px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.is-home .home-link { display: none; }
+/* The home page lists every report itself */
+.is-home .toolbar { display: none; }
 
 [hidden] { display: none !important; }
 
