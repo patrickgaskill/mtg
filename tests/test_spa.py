@@ -461,3 +461,12 @@ def test_csv_download_has_the_filtered_rows(page, site_url):
     assert header == '"Creature Type","First Card","Set","Release Date"'
     assert lines
     assert all("Dryad Arbor" in line for line in lines)
+
+
+@pytest.mark.parametrize("report", ["count_cards_by_set_name", "count_card_illustrations_by_set"])
+def test_card_name_comes_before_set(page, site_url, report):
+    # Set names are long enough to push the card name off a phone screen.
+    page.goto(f"{site_url}#/{report}")
+    page.wait_for_selector(".ag-row")
+
+    assert page.locator('.ag-header-cell[col-id="name"]').get_attribute("aria-colindex") == "1"

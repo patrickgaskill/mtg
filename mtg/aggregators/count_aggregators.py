@@ -90,7 +90,7 @@ class CardsBySetAndNameAggregator(CountAggregator):
         "Counts how many times each card name appears in a set, with different art, frames,"
         " or treatments."
     )
-    key_fields = ("set", "name")
+    key_fields = ("name", "set")
 
 
 class FinishesBySetAndNameAggregator(CountAggregator):
@@ -101,7 +101,7 @@ class FinishesBySetAndNameAggregator(CountAggregator):
         "Counts how many finish variations (nonfoil, foil, etched) exist for each card"
         " within each specific set."
     )
-    key_fields = ("set", "name")
+    key_fields = ("name", "set")
     count_finishes = True
 
 

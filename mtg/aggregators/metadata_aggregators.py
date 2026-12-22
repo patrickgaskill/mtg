@@ -22,13 +22,13 @@ class CountCardIllustrationsBySetAggregator(Aggregator):
     display_name = "Illustrations by Set and Name"
     description = "Which cards have the most different illustrations within one set?"
     column_defs = [
-        {"field": "set", "headerName": "Set", "width": 200},
         {
             "field": "name",
             "headerName": "Name",
             "width": 200,
             "cellRenderer": "cardLinkRenderer",
         },
+        {"field": "set", "headerName": "Set", "width": 200},
         {
             "field": "count",
             "headerName": "Count",
