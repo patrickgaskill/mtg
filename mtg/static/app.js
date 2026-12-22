@@ -180,10 +180,18 @@ const state = {
 
 const el = (id) => document.getElementById(id);
 
+function decodeName(name) {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name; // malformed escape such as "%"; reported as an unknown report
+  }
+}
+
 function parseRoute() {
   const hash = window.location.hash.replace(/^#\/?/, '');
   const [name, query = ''] = hash.split('?');
-  return { name: decodeURIComponent(name), params: new URLSearchParams(query) };
+  return { name: decodeName(name), params: new URLSearchParams(query) };
 }
 
 function showError(message) {
@@ -242,7 +250,8 @@ function renderNavigation(manifest) {
     window.location.hash = select.value ? `#/${encodeURIComponent(select.value)}` : '#/';
   });
 
-  el('generated-at').textContent = `Data from Scryfall as of ${manifest.generatedAt}.`;
+  const dataDate = manifest.dataDate ? `Scryfall card data from ${manifest.dataDate}. ` : '';
+  el('generated-at').textContent = `${dataDate}Reports generated ${manifest.generatedAt}.`;
 }
 
 function destroyGrid() {
@@ -319,6 +328,25 @@ function doesExternalFilterPass(node) {
   return true;
 }
 
+// Text such as "10", "-1", or "1+*" by its leading number; "*" and the like go last.
+function compareAsNumbers(a, b) {
+  const [x, y] = [a, b].map((value) => {
+    const number = Number.parseFloat(value);
+    return Number.isNaN(number) ? Infinity : number;
+  });
+  return x === y ? String(a).localeCompare(String(b)) : x - y;
+}
+
+// Turn the manifest's sorting options (see Aggregator.column_defs) into comparators.
+function toGridColumn({ sortAs, sortField, ...colDef }) {
+  if (sortField) {
+    colDef.comparator = (_a, _b, nodeA, nodeB) => nodeA.data[sortField] - nodeB.data[sortField];
+  } else if (sortAs === 'number') {
+    colDef.comparator = compareAsNumbers;
+  }
+  return colDef;
+}
+
 function showReport(report, params) {
   document.body.classList.remove('is-home');
   el('home-view').hidden = true;
@@ -346,7 +374,7 @@ function showReport(report, params) {
 
   const gridOptions = {
     theme: 'legacy',
-    columnDefs: report.columnDefs,
+    columnDefs: report.columnDefs.map(toGridColumn),
     rowData: null,
     loading: true,
     suppressCellFocus: isTouchDevice,

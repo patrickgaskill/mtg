@@ -10,7 +10,7 @@ Output layout:
 
 import json
 import shutil
-from datetime import datetime
+from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -52,14 +52,22 @@ def report_manifest_entry(report: Report) -> dict[str, Any]:
     }
 
 
-def write_site(output_folder: Path, reports: list[Report], generated_at: datetime) -> None:
+def write_site(
+    output_folder: Path,
+    reports: list[Report],
+    generated_at: datetime,
+    data_date: str | None = None,
+) -> None:
+    """Write the site. `generated_at` must be timezone-aware; `data_date` is the day
+    Scryfall last updated the card data, if known."""
     output_folder.mkdir(parents=True, exist_ok=True)
 
     for name in STATIC_FILES:
         shutil.copyfile(STATIC_FOLDER / name, output_folder / name)
 
     manifest = {
-        "generatedAt": generated_at.strftime("%Y-%m-%d %H:%M:%S"),
+        "generatedAt": generated_at.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC"),
+        "dataDate": data_date,
         "reports": [report_manifest_entry(report) for report in reports],
     }
     _write_json(output_folder / "manifest.json", manifest)

@@ -2,12 +2,13 @@
 
 import gzip
 import json
+from pathlib import Path
 
 import pytest
 import responses
 from requests.exceptions import ConnectionError
 
-from mtg.scryfall import ScryfallError, download, find_latest_default_cards, iter_cards
+from mtg.scryfall import ScryfallError, data_date, download, find_latest_default_cards, iter_cards
 
 
 class TestIterCards:
@@ -125,3 +126,8 @@ class TestDownload:
             download(tmp_path)
         assert "Network error" in str(exc_info.value)
         assert "internet connection" in exc_info.value.hint
+
+
+def test_data_date_comes_from_the_file_name():
+    assert data_date(Path("default-cards-2026-07-01.jsonl.gz")) == "2026-07-01"
+    assert data_date(Path("custom.json")) is None

@@ -126,8 +126,21 @@ def test_home_lists_every_report(page, site_url):
     page.wait_for_selector("#report-list li")
 
     assert page.locator("#report-list li").count() == len(AGGREGATOR_CLASSES)
-    assert page.text_content("#generated-at").startswith("Data from Scryfall as of")
+    assert re.fullmatch(
+        r"Reports generated \d{4}-\d\d-\d\d \d\d:\d\d UTC\.", page.text_content("#generated-at")
+    )
     assert page.title() == "MTG Card Data Reports"
+
+
+def test_home_shows_the_card_data_date(page, site_url):
+    manifest = {"generatedAt": "2026-01-02 08:04 UTC", "dataDate": "2026-01-01", "reports": []}
+    page.route("**/manifest.json", lambda route: route.fulfill(json=manifest))
+    page.goto(site_url)
+    page.wait_for_selector("#home-view:not([hidden])")
+
+    assert page.text_content("#generated-at") == (
+        "Scryfall card data from 2026-01-01. Reports generated 2026-01-02 08:04 UTC."
+    )
 
 
 def test_report_page(page, site_url):
@@ -201,11 +214,13 @@ def test_supercycle_rows_link_each_card(page, site_url):
     assert page.locator(".ag-row a.card-link", has_text="Dryad Arbor").count() == 1
 
 
-def test_unknown_report_shows_error(page, site_url):
-    page.goto(site_url + "#/nope")
+@pytest.mark.parametrize("name", ["nope", "%"])
+def test_unknown_report_shows_error_and_report_list(page, site_url, name):
+    page.goto(f"{site_url}#/{name}")
     page.wait_for_selector("#app-error:not([hidden])")
 
-    assert "Unknown report" in page.text_content("#app-error")
+    assert page.text_content("#app-error") == f'Unknown report "{name}".'
+    assert page.locator("#report-list li").first.is_visible()
 
 
 def test_no_horizontal_scroll_on_phones(page, site_url):
@@ -217,3 +232,38 @@ def test_no_horizontal_scroll_on_phones(page, site_url):
         "document.documentElement.scrollWidth - document.documentElement.clientWidth"
     )
     assert overflow <= 0
+
+
+def sorted_column(page, field):
+    """Sort by a column (ascending) and return its values from top to bottom."""
+    page.click(f'.ag-header-cell[col-id="{field}"] .ag-header-cell-label')
+    page.wait_for_selector(f'.ag-header-cell[col-id="{field}"][aria-sort="ascending"]')
+    return page.evaluate(
+        """field => [...document.querySelectorAll('.ag-center-cols-container .ag-row')]
+            .sort((a, b) => a.getAttribute('row-index') - b.getAttribute('row-index'))
+            .map(row => row.querySelector(`[col-id="${field}"]`).textContent)""",
+        field,
+    )
+
+
+def test_power_sorts_as_a_number(page, site_url):
+    data = [{"power": p, "toughness": "1", "name": p} for p in ("10", "*", "2", "-1", "1+*", "1")]
+    page.route("**/first_card_by_power_toughness.json", lambda route: route.fulfill(json=data))
+    page.goto(site_url + "#/first_card_by_power_toughness")
+    page.wait_for_selector(".ag-row")
+
+    assert sorted_column(page, "power") == ["-1", "1", "1+*", "2", "10", "*"]
+
+
+def test_supercycle_time_and_dates_sort_chronologically(page, site_url):
+    data = [
+        {"supercycle": "B", "time": "10 years", "days": 3652, "startDate": "2003-04-01"},
+        {"supercycle": "A", "time": "9 months", "days": 270, "startDate": "1993-08-05"},
+        {"supercycle": "C", "time": "2 years", "days": 730, "startDate": "2011-02-04"},
+    ]
+    page.route("**/supercycle_completion_time.json", lambda route: route.fulfill(json=data))
+    page.goto(site_url + "#/supercycle_completion_time")
+    page.wait_for_selector(".ag-row")
+
+    assert sorted_column(page, "time") == ["9 months", "2 years", "10 years"]
+    assert sorted_column(page, "startDate") == ["1993-08-05", "2003-04-01", "2011-02-04"]

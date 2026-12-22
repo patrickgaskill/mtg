@@ -35,7 +35,9 @@ class Aggregator(ABC):
     explanation: str = ""
     # When True, the runner only passes traditional cards (see Card.is_traditional).
     traditional_only: bool = False
-    # AG Grid column definitions for the report.
+    # AG Grid column definitions for the report, plus two sorting options app.js handles:
+    # "sortAs": "number" sorts text such as "10" or "1+*" by its leading number, and
+    # "sortField" sorts by another (numeric) row field.
     column_defs: list[dict[str, Any]] = []
     # Checkbox toggles that hide rows whose `field` contains `keyword` as a word.
     type_filters: list[dict[str, str]] = []
