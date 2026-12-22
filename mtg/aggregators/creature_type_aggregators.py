@@ -173,10 +173,10 @@ class TokenOnlyCreatureTypesAggregator(FirstCardByKeyAggregator):
         "Creature types from the comprehensive rules that are in the type line of at least "
         "one printed token card but no regular card (e.g., Pentavite, Germ, Servo). Pentavus "
         "creates Pentavite tokens, but no regular card is itself a Pentavite. Regular cards "
-        "exclude Un-set, silver and gold bordered, memorabilia, and playtest cards, so a type"
-        " seen only on those and on tokens still counts. Tokens with no official printed "
-        "token card don't count; types seen only that way are under Rules-Only Creature "
-        "Types."
+        "exclude digital-only, Un-set, silver and gold bordered, memorabilia, and playtest"
+        " cards, so a type seen only on those and on tokens still counts. Tokens with no"
+        " official printed token card don't count; types seen only that way are under"
+        " Rules-Only Creature Types."
     )
     column_defs = [CREATURE_TYPE_COLUMN, *card_columns("Example Token")]
 
@@ -191,7 +191,8 @@ class TokenOnlyCreatureTypesAggregator(FirstCardByKeyAggregator):
         if card.is_all_creature_types:
             return
         if card.is_token:
-            super().process_card(card)
+            if not card.is_digital:
+                super().process_card(card)
         elif card.is_traditional:
             self.card_types.update(card.creature_subtypes)
 

@@ -109,6 +109,8 @@ class Card:
     is_multiface: bool
     sort_key: tuple[date, str, int, str]
     is_traditional: bool
+    # Printed only in a video game, such as Arena or Magic Online.
+    is_digital: bool
     types: frozenset[str]
     # Sorted, so rows derived from one card come out in a stable order.
     creature_subtypes: tuple[str, ...]
@@ -186,6 +188,7 @@ class Card:
             is_multiface=is_multiface,
             sort_key=get_sort_key(data),
             is_traditional=is_traditional_card(data),
+            is_digital=bool(data.get("digital")),
             types=frozenset(extract_types(data)),
             creature_subtypes=tuple(
                 sorted(extract_creature_subtypes(type_line, non_creature_subtypes, land_types))

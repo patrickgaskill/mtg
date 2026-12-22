@@ -152,6 +152,16 @@ class TestTokenOnlyCreatureTypes:
         feed(aggregator, make_card(type_line="Token Creature — Germ Gnome", layout="token"))
         assert [row["creatureType"] for row in aggregator.get_sorted_data()] == ["Germ"]
 
+    def test_digital_cards_and_tokens_are_ignored(self):
+        aggregator = TokenOnlyCreatureTypesAggregator()
+        feed(
+            aggregator,
+            make_card(type_line="Token Creature — Germ", layout="token"),
+            make_card(type_line="Creature — Germ", digital=True),
+            make_card(type_line="Token Creature — Servo", layout="token", digital=True),
+        )
+        assert [row["creatureType"] for row in aggregator.get_sorted_data()] == ["Germ"]
+
     def test_double_faced_token_counts_as_token(self):
         aggregator = TokenOnlyCreatureTypesAggregator()
         feed(
