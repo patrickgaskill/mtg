@@ -384,6 +384,8 @@ function applyView(params) {
 
 function updateViewUrl(report) {
   if (!state.viewReady) return; // don't drop URL settings that aren't applied yet
+  // Grid events arrive late, so the user may already be leaving this report.
+  if (parseRoute().name !== report.name) return;
   const params = new URLSearchParams();
   for (const [key, shown] of Object.entries(state.typeFilterState)) {
     if (!shown) params.set(key, '0');

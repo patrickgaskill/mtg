@@ -404,10 +404,26 @@ def test_sorting_is_kept_in_the_url(page, site_url):
     expected = sorted_column(page, "creatureType")
     assert expected == sorted(expected)
 
-    assert page.url.endswith("?sort=creatureType%3Aasc")
+    # The grid announces a sort shortly after showing it.
+    page.wait_for_url("**?sort=creatureType%3Aasc")
     page.reload()
     page.wait_for_selector('.ag-header-cell[col-id="creatureType"][aria-sort="ascending"]')
     assert visible_values(page, "creatureType") == expected
+
+
+def test_sorting_while_leaving_a_report_keeps_the_new_page(page, site_url):
+    page.goto(site_url + "#/first_card_by_creature_type")
+    page.wait_for_selector(".ag-row")
+    page.evaluate(
+        """() => {
+            document.querySelector('[col-id="creatureType"] .ag-header-cell-label').click();
+            location.hash = '#/';
+        }"""
+    )
+    page.wait_for_selector("#report-list li")
+    page.wait_for_timeout(200)
+
+    assert page.url.endswith("#/")
 
 
 def test_filters_in_a_shared_link_are_applied(page, site_url):
@@ -434,9 +450,7 @@ def test_damaged_view_links_still_open_the_report(page, site_url, query):
     page.goto(f"{site_url}#/first_card_by_creature_type?{query}")
     page.wait_for_selector(".ag-row")
 
-    assert page.url.endswith("#/first_card_by_creature_type?sort=none") or page.url.endswith(
-        "#/first_card_by_creature_type"
-    )
+    page.wait_for_url(re.compile(r"#/first_card_by_creature_type(\?sort=none)?$"))
 
 
 def test_clearing_a_default_sort_is_kept_in_the_url(page, site_url):
