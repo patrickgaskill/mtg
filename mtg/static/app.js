@@ -71,7 +71,7 @@ class CardLinkRenderer {
       }
 
       // Add tooltip with card image if available
-      if (cardInfo.imageUri) {
+      if (cardInfo.imageUri && typeof tippy !== 'undefined') {
         // Create image element using DOM to prevent XSS
         const img = document.createElement('img');
         img.src = cardInfo.imageUri;
@@ -433,6 +433,14 @@ function showReport(report, params) {
   el('report-scope').textContent = `Cards counted: ${report.scope}`;
 
   renderTypeFilters(report, params);
+
+  if (typeof agGrid === 'undefined') {
+    showError(
+      "The table library (AG Grid) didn't load from cdn.jsdelivr.net. " +
+        'Check your connection or content blocker, then reload the page.'
+    );
+    return;
+  }
 
   const gridOptions = {
     theme: 'legacy',

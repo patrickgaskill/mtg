@@ -343,3 +343,17 @@ def test_sets_show_their_name_and_code(page, site_url):
 
     sets = page.locator('.ag-row [col-id="set"]').all_text_contents()
     assert "Limited Edition Alpha (LEA)" in sets
+
+
+def test_explains_when_the_grid_library_is_blocked(browser, site_url):
+    context = browser.new_context()
+    context.route(re.compile(r"cdn\.jsdelivr\.net|unpkg\.com"), lambda route: route.abort())
+    page = context.new_page()
+    page.goto(site_url + "#/count_cards_by_name")
+    page.wait_for_selector("#app-error:not([hidden])")
+
+    assert "AG Grid" in page.text_content("#app-error")
+    page.click(".home-link")
+    page.wait_for_selector("#report-list li")
+    assert page.is_hidden("#app-error")
+    context.close()
