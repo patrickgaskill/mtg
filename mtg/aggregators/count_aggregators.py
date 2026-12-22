@@ -107,7 +107,8 @@ class MaxCollectorNumberBySetAggregator(Aggregator):
         "The highest numeric collector number printed in each set. Sets where Scryfall"
         " invents collector numbers for cards that don't have real ones (e.g. Magic"
         " Online catalog IDs for the prm set, or event years for Vintage/Legacy"
-        " Championship prints) are excluded."
+        " Championship prints) are excluded, as is Secret Lair Countdown (slc), which"
+        " uses years as collector numbers."
     )
     column_defs = [
         {"field": "set", "headerName": "Set", "width": 80},

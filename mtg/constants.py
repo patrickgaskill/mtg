@@ -30,6 +30,7 @@ EXCLUDED_COLLECTOR_NUMBER_SETS = {
     "prm",  # Magic Online Promos — Magic Online catalog IDs
     "pwor",  # World Championship Promos — event years
     "pz2",  # Treasure Chest — Magic Online catalog IDs
+    "slc",  # Secret Lair Countdown, numbered by year
     "unk",  # Unknown Event
     "wmc",  # World Magic Cup Qualifiers — event years
 }
