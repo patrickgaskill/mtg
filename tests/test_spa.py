@@ -267,3 +267,30 @@ def test_supercycle_time_and_dates_sort_chronologically(page, site_url):
 
     assert sorted_column(page, "time") == ["9 months", "2 years", "10 years"]
     assert sorted_column(page, "startDate") == ["1993-08-05", "2003-04-01", "2011-02-04"]
+
+
+def test_long_card_lists_wrap_and_leave_other_columns_visible(page, site_url):
+    names = [f"Card With a Fairly Long Name {i}" for i in range(10)]
+    row = {
+        "supercycle": "Long",
+        "status": "Finished",
+        "cards": ", ".join(names),
+        "cardObjects": [{"name": name} for name in names],
+        "time": "10 years, 11 months, 30 days",
+        "days": 4016,
+        "startDate": "2003-04-01",
+        "endDate": "2014-03-31",
+    }
+    page.route("**/supercycle_completion_time.json", lambda route: route.fulfill(json=[row]))
+    page.goto(site_url + "#/supercycle_completion_time")
+    page.wait_for_selector(".ag-row")
+
+    # Columns past the right edge aren't rendered, or stick out of the grid.
+    page.wait_for_function(
+        """() => {
+            const header = document.querySelector('.ag-header-cell[col-id="endDate"]');
+            const grid = document.querySelector('#myGrid').getBoundingClientRect();
+            return header && header.getBoundingClientRect().right <= grid.right;
+        }""",
+        timeout=5000,
+    )

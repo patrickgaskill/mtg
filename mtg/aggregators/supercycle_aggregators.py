@@ -57,7 +57,8 @@ class SupercycleTimeAggregator(Aggregator):
         {
             "field": "cards",
             "headerName": "Cards",
-            "width": 280,
+            "flex": 1,
+            "minWidth": 280,
             "wrapText": True,
             "autoHeight": True,
             "suppressAutoSize": True,
