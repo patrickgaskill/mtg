@@ -44,22 +44,18 @@ NON_TRADITIONAL_BORDERS = {"silver", "gold"}
 NON_TRADITIONAL_PROMO_TYPES = {"playtest"}
 
 # Foil-related constants
-FOIL_PROMO_TYPES = {
-    "confettifoil",
+# Promo types ending in this name a foil treatment, e.g. "surgefoil". Matching the
+# suffix picks up new treatments without a code change.
+FOIL_PROMO_SUFFIX = "foil"
+# Foil treatments whose promo type doesn't end in FOIL_PROMO_SUFFIX.
+IRREGULAR_FOIL_PROMO_TYPES = {
     "doublerainbow",
     "embossed",
-    "galaxyfoil",
     "gilded",
-    "halofoil",
     "invisibleink",
     "neonink",
     "oilslick",
-    "rainbowfoil",
-    "raisedfoil",
-    "ripplefoil",
-    "silverfoil",
     "stepandcompleat",
-    "surgefoil",
     "textured",
 }
 

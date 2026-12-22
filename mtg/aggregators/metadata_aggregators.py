@@ -4,7 +4,12 @@ from collections import defaultdict
 from typing import Any
 
 from mtg.card import Card
-from mtg.constants import FOIL_PROMO_TYPES, MODERN_FOIL_CUTOFF_DATE, SPECIAL_FOIL_SETS
+from mtg.constants import (
+    FOIL_PROMO_SUFFIX,
+    IRREGULAR_FOIL_PROMO_TYPES,
+    MODERN_FOIL_CUTOFF_DATE,
+    SPECIAL_FOIL_SETS,
+)
 
 from .base import Aggregator
 
@@ -270,7 +275,11 @@ class FoilTypesAggregator(Aggregator):
             return
 
         # Filter promo types for actual foil types
-        foil_promo_types = FOIL_PROMO_TYPES.intersection(card.promo_types)
+        foil_promo_types = {
+            promo_type
+            for promo_type in card.promo_types
+            if promo_type.endswith(FOIL_PROMO_SUFFIX) or promo_type in IRREGULAR_FOIL_PROMO_TYPES
+        }
         if foil_promo_types:
             self.data[name].update(foil_promo_types)
 
