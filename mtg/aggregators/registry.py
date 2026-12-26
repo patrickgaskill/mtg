@@ -31,6 +31,7 @@ from .metadata_aggregators import (
     PromoTypesAggregator,
 )
 from .planeswalker_aggregators import PlaneswalkerTypeCountAggregator
+from .record_aggregators import CardRecordsAggregator
 from .reprint_aggregators import FunctionalReprintsAggregator
 from .supercycle_aggregators import SupercycleTimeAggregator
 from .type_aggregators import MaximalPrintedTypesAggregator, MaximalTypesWithEffectsAggregator
@@ -40,6 +41,7 @@ from .type_aggregators import MaximalPrintedTypesAggregator, MaximalTypesWithEff
 REPORT_CATEGORIES: dict[str, list[type[Aggregator]]] = {
     "Records and oddities": [
         SupercycleTimeAggregator,
+        CardRecordsAggregator,
         FunctionalReprintsAggregator,
         MaximalPrintedTypesAggregator,
         MaximalTypesWithEffectsAggregator,

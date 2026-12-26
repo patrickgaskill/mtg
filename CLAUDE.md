@@ -41,6 +41,7 @@ mtg/
 │       ├── first_card_aggregators.py
 │       ├── metadata_aggregators.py
 │       ├── planeswalker_aggregators.py
+│       ├── record_aggregators.py  # Card Records: many small records, one per row
 │       ├── reprint_aggregators.py
 │       ├── supercycle_aggregators.py
 │       └── type_aggregators.py
@@ -105,6 +106,8 @@ class MyAggregator(Aggregator):
   `keys(card)` (yield `(key, face)`) and `key_fields(key)`; `counts`, `extra_fields`,
   `sorted_items`, `prefer_latest`, and `image_from_face` cover the variations.
 - Use `card_columns(header)` / `card_fields(card, face)` for the standard name/set/date columns.
+- Small records that need only one row go in `CardRecordsAggregator`: add a scoring function to
+  `MEASURES`, or a predicate to `ONLY_CARDS` for something exactly one card does.
 - Aggregators never write files; `site.py` does.
 
 ### Site

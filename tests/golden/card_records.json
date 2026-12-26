@@ -1,0 +1,64 @@
+[
+  {
+    "record": "Longest palindrome inside a card name, before 8th Edition",
+    "cards": "Lightning Bolt, Homarid Spawning Bed",
+    "cardObjects": [
+      {
+        "name": "Lightning Bolt",
+        "scryfall_uri": "https://scryfall.com/card/lea/161/lightning-bolt",
+        "image_uri": "https://img.test/lea/161.jpg"
+      },
+      {
+        "name": "Homarid Spawning Bed",
+        "scryfall_uri": "https://scryfall.com/card/hml/31/homarid-spawning-bed",
+        "image_uri": "https://img.test/hml/31.jpg"
+      }
+    ],
+    "result": "3 letters: NIN",
+    "runnerUp": "Serra Angel, 2 letters: RR (tied with 2 more)"
+  },
+  {
+    "record": "Longest instant name that never repeats a letter",
+    "cards": "Bonecrusher Giant // Stomp",
+    "cardObjects": [
+      {
+        "name": "Bonecrusher Giant // Stomp",
+        "scryfall_uri": "https://scryfall.com/card/eld/115/bonecrusher-giant--stomp",
+        "image_uri": "https://img.test/eld/115.jpg"
+      }
+    ],
+    "result": "5 letters",
+    "runnerUp": "Fire // Ice, 4 letters"
+  },
+  {
+    "record": "Highest mana value of an instant",
+    "cards": "Faerie Trickery, Valakut Awakening // Valakut Stoneforge",
+    "cardObjects": [
+      {
+        "name": "Faerie Trickery",
+        "scryfall_uri": "https://scryfall.com/card/lrw/63/faerie-trickery",
+        "image_uri": "https://img.test/lrw/63.jpg"
+      },
+      {
+        "name": "Valakut Awakening // Valakut Stoneforge",
+        "scryfall_uri": "https://scryfall.com/card/znr/174/valakut-awakening--valakut-stoneforge",
+        "image_uri": "https://img.test/znr/174-front.jpg"
+      }
+    ],
+    "result": "3 mana",
+    "runnerUp": "Fire // Ice, 2 mana (tied with 2 more)"
+  },
+  {
+    "record": "Most mana symbols in the cost of an instant",
+    "cards": "Faerie Trickery",
+    "cardObjects": [
+      {
+        "name": "Faerie Trickery",
+        "scryfall_uri": "https://scryfall.com/card/lrw/63/faerie-trickery",
+        "image_uri": "https://img.test/lrw/63.jpg"
+      }
+    ],
+    "result": "3 symbols",
+    "runnerUp": "Fire // Ice, 2 symbols (tied with 3 more)"
+  }
+]
