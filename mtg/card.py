@@ -33,6 +33,8 @@ class Face:
     type_line: str
     mana_cost: str
     oracle_text: str
+    flavor_text: str
+    artist: str
     power: str
     toughness: str
     loyalty: str
@@ -65,6 +67,8 @@ class Face:
             type_line=type_line,
             mana_cost=data.get("mana_cost") or "",
             oracle_text=data.get("oracle_text") or "",
+            flavor_text=data.get("flavor_text") or "",
+            artist=data.get("artist") or "",
             power=data.get("power") or "",
             toughness=data.get("toughness") or "",
             loyalty=data.get("loyalty") or "",
@@ -90,6 +94,7 @@ class Card:
     set_type: str
     layout: str
     border_color: str
+    rarity: str
     collector_number: str
     released_at: str
     released_date: date | None
@@ -171,6 +176,7 @@ class Card:
             set_type=data.get("set_type") or "",
             layout=data.get("layout") or "",
             border_color=data.get("border_color") or "",
+            rarity=data.get("rarity") or "",
             collector_number=data.get("collector_number") or "",
             released_at=released_at,
             released_date=date.fromisoformat(released_at) if released_at else None,
