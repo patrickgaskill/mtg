@@ -241,14 +241,6 @@ class CardRecordsAggregator(Aggregator):
     name = "card_records"
     display_name = "Card Records"
     description = "Which cards hold Magic's strangest records?"
-    explanation = (
-        "One record per row, worked out again from every card each day. Tied cards share a row."
-        " Basic lands are left out."
-        "\n\nLetter counts ignore spaces, punctuation, and accents. Mana value and names are read"
-        " one card face at a time. Flavor text counts include the line saying who is quoted."
-        " Records that say *before 8th Edition* cover cards released before July 28, 2003, when"
-        " the card frame changed."
-    )
     traditional_only = True
     column_defs = [
         {
