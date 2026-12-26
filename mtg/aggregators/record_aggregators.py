@@ -241,7 +241,6 @@ class CardRecordsAggregator(Aggregator):
     name = "card_records"
     display_name = "Card Records"
     description = "Which cards hold Magic's strangest records?"
-    explanation = "One record per row, updated daily."
     traditional_only = True
     column_defs = [
         {
