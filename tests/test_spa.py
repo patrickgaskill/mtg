@@ -1,7 +1,8 @@
 """Browser tests for the single-page report site, using Playwright and Chromium.
 
 The site is generated from the fixture dataset and served locally. The page loads
-AG Grid and Tippy from CDNs; set MTG_CDN_MIRROR to a folder of unpacked npm
+AG Grid and Tippy from CDNs; each file is downloaded once per run, with retries, so
+a brief CDN failure doesn't fail the tests. Set MTG_CDN_MIRROR to a folder of unpacked npm
 packages (see `_CDN_FILES`) to serve them locally when offline. Set
 CHROMIUM_EXECUTABLE to use a specific browser binary. A browser is required:
 install one with `uv run playwright install chromium`.
@@ -13,13 +14,16 @@ import os
 import re
 import shutil
 import threading
-from functools import partial
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any, override
 from urllib.parse import urlencode
 
 import pytest
+import requests
 from playwright.sync_api import sync_playwright
+from requests.adapters import HTTPAdapter
+from urllib3.util import Retry
 
 from mtg import cli
 from mtg.aggregators import AGGREGATOR_CLASSES, REPORT_CATEGORIES
@@ -48,6 +52,28 @@ _CDN_FILES = {
 
 # The fixture cards point at a fake image host; failures loading them are expected.
 _FAKE_IMAGE_HOST = "https://img.test/"
+
+
+@lru_cache
+def download_from_cdn(url: str) -> tuple[bytes, str] | None:
+    """A CDN file's body and content type, or None if it still fails after retries."""
+    retry = Retry(total=5, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])
+    with requests.Session() as session:
+        session.mount("https://", HTTPAdapter(max_retries=retry))
+        try:
+            response = session.get(url, timeout=15)
+            response.raise_for_status()
+        except requests.RequestException:
+            return None
+    return response.content, response.headers["Content-Type"]
+
+
+def serve_from_cdn(route):
+    downloaded = download_from_cdn(route.request.url)
+    if downloaded is None:
+        return route.abort()
+    body, content_type = downloaded
+    return route.fulfill(body=body, content_type=content_type)
 
 
 @pytest.fixture(scope="module")
@@ -90,6 +116,7 @@ def browser():
 def page(browser):
     context = browser.new_context(viewport={"width": 1280, "height": 900})
     mirror = os.environ.get("MTG_CDN_MIRROR")
+    serve = serve_from_cdn
     if mirror:
 
         def serve_from_mirror(route):
@@ -99,7 +126,8 @@ def page(browser):
                     return route.fulfill(path=str(Path(mirror) / local))
             return route.abort()
 
-        context.route(re.compile(r"cdn\.jsdelivr\.net|unpkg\.com"), serve_from_mirror)
+        serve = serve_from_mirror
+    context.route(re.compile(r"cdn\.jsdelivr\.net|unpkg\.com"), serve)
 
     page = context.new_page()
     errors: list[str] = []
